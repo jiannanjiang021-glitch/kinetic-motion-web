@@ -31,7 +31,6 @@ function getInitialRoute(): ExperienceRoute {
 function KineticLabExperience({ onSwitchRoute }: { onSwitchRoute: (r: ExperienceRoute) => void }) {
   const [theme, setTheme] = useState<ThemePreset>('obsidian');
   const [ghostTrail, setGhostTrail] = useState(true);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -49,7 +48,7 @@ function KineticLabExperience({ onSwitchRoute }: { onSwitchRoute: (r: Experience
 
     lenis.on('scroll', (e: { progress: number }) => {
       ScrollTrigger.update();
-      setScrollProgress(e.progress || 0);
+      window.dispatchEvent(new CustomEvent('kinetic-scroll', { detail: e.progress || 0 }));
     });
 
     const tick = (time: number) => {
@@ -85,7 +84,6 @@ function KineticLabExperience({ onSwitchRoute }: { onSwitchRoute: (r: Experience
         setTheme={setTheme}
         ghostTrail={ghostTrail}
         setGhostTrail={setGhostTrail}
-        scrollProgress={scrollProgress}
         onJumpTo={jumpTo}
         onSwitchToCoke={() => onSwitchRoute('coke')}
         onSwitchToAura={() => onSwitchRoute('aura')}

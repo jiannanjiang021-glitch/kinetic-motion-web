@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sliders, Waves, Grid3X3, Sparkles, Droplets, Flame, RotateCcw } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
+import { observeVisibility } from '../utils/visibility';
 import { NavierStokesFluid, type FluidHandle } from './NavierStokesFluid';
 import type { ThemePreset } from './DirectorHud';
 
@@ -416,7 +417,7 @@ export function ShaderArena({ theme }: ShaderArenaProps) {
     const click = { x: 0.5, y: 0.5, time: -10 };
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
       const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -457,7 +458,13 @@ export function ShaderArena({ theme }: ShaderArenaProps) {
     canvas.addEventListener('mousedown', onDown, { passive: true });
 
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(canvas, (v) => {
+      isVisible = v;
+    });
     const render = () => {
+      raf = requestAnimationFrame(render);
+      if (!isVisible) return;
       const nowSec = (performance.now() - startTime) * 0.001;
       pointer.x += (pointer.tx - pointer.x) * 0.14;
       pointer.y += (pointer.ty - pointer.y) * 0.14;
@@ -484,11 +491,11 @@ export function ShaderArena({ theme }: ShaderArenaProps) {
       gl.uniform3f(uAccent, s.accent[0], s.accent[1], s.accent[2]);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      raf = requestAnimationFrame(render);
     };
     raf = requestAnimationFrame(render);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('mousemove', onMove);

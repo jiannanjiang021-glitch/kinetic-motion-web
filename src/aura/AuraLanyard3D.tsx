@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RotateCw, Hand, Sparkles } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
+import { observeVisibility } from '../utils/visibility';
 
 // Creates an ultra-crisp VIP architectural pass card texture (front & back)
 function createPassTexture(side: 'front' | 'back'): THREE.CanvasTexture {
@@ -152,7 +153,7 @@ export function AuraLanyard3D() {
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.24;
@@ -186,20 +187,16 @@ export function AuraLanyard3D() {
       return { pos: p.clone(), prev: p.clone() };
     });
 
-    // Woven silk-matte lanyard strap mesh (dynamic ribbon geometry updated every frame)
+    // Zero-GC instanced woven silk strap segments (eliminates 60fps TubeGeometry reallocations!)
     const strapMat = new THREE.MeshPhysicalMaterial({
-      color: 0x181920,
-      roughness: 0.62,
-      metalness: 0.15,
-      clearcoat: 0.15,
-      side: THREE.DoubleSide,
+      color: 0x1a1b22,
+      roughness: 0.58,
+      metalness: 0.16,
+      clearcoat: 0.18,
     });
-    const curvePoints = nodes.map((n) => n.pos.clone());
-    const strapCurve = new THREE.CatmullRomCurve3(curvePoints);
-    let strapGeo = new THREE.TubeGeometry(strapCurve, 28, 0.068, 8, false);
-    const strapMesh = new THREE.Mesh(strapGeo, strapMat);
-    strapMesh.scale.set(1.5, 1, 0.36); // flatten into a realistic woven lanyard strap!
-    scene.add(strapMesh);
+    const segGeo = new THREE.CylinderGeometry(0.068, 0.068, 1, 10, 1);
+    const strapInstanced = new THREE.InstancedMesh(segGeo, strapMat, nodeCount - 1);
+    scene.add(strapInstanced);
 
     // Build 3D VIP Pass Card assembly (metallic clasp + rounded frosted ceramic card)
     const cardGroup = new THREE.Group();
@@ -330,10 +327,21 @@ export function AuraLanyard3D() {
     nodes[nodeCount - 1].prev.x -= 0.32;
 
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(container, (v) => {
+      isVisible = v;
+    });
     const gravity = new THREE.Vector3(0, -0.022, 0);
     const diff = new THREE.Vector3();
+    const midPt = new THREE.Vector3();
+    const upVec = new THREE.Vector3(0, 1, 0);
+    const quat = new THREE.Quaternion();
+    const scaleVec = new THREE.Vector3();
+    const mat4 = new THREE.Matrix4();
 
     const animate = () => {
+      raf = requestAnimationFrame(animate);
+      if (!isVisible) return;
       // 1. Verlet integration
       for (let i = 1; i < nodeCount; i++) {
         if (isDragging && i === nodeCount - 1) continue;
@@ -367,14 +375,19 @@ export function AuraLanyard3D() {
         }
       }
 
-      // 3. Update woven strap geometry along live curve
-      for (let i = 0; i < nodeCount; i++) {
-        curvePoints[i].copy(nodes[i].pos);
+      // 3. Zero-allocation update of instanced woven strap segments
+      for (let i = 0; i < nodeCount - 1; i++) {
+        const a = nodes[i].pos;
+        const b = nodes[i + 1].pos;
+        midPt.addVectors(a, b).multiplyScalar(0.5);
+        diff.subVectors(b, a);
+        const len = diff.length() || 0.0001;
+        quat.setFromUnitVectors(upVec, diff.divideScalar(len));
+        scaleVec.set(1.55, len * 1.12, 0.36);
+        mat4.compose(midPt, quat, scaleVec);
+        strapInstanced.setMatrixAt(i, mat4);
       }
-      const nextGeo = new THREE.TubeGeometry(strapCurve, 26, 0.064, 8, false);
-      strapMesh.geometry.dispose();
-      strapMesh.geometry = nextGeo;
-      strapGeo = nextGeo;
+      strapInstanced.instanceMatrix.needsUpdate = true;
 
       // 4. Attach VIP Pass card to bottom node with natural inertia tilt & spin
       const tip = nodes[nodeCount - 1];
@@ -397,18 +410,18 @@ export function AuraLanyard3D() {
       cardGroup.rotation.x = cardPitch;
 
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(animate);
     };
     raf = requestAnimationFrame(animate);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
       container.removeEventListener('pointerdown', onDown);
       container.removeEventListener('pointermove', onMove);
       container.removeEventListener('pointerup', onUp);
       container.removeEventListener('pointercancel', onUp);
-      strapGeo.dispose();
+      segGeo.dispose();
       strapMat.dispose();
       cardGeo.dispose();
       frontTex.dispose();

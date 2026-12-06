@@ -353,13 +353,14 @@ export function buildProceduralCokeCan(
   // Glowing caramelized liquid core (revealed during Apple-style exploded view!)
   const coreGeo = new THREE.CylinderGeometry(0.84, 0.84, 2.7, 48);
   const coreMat = new THREE.MeshPhysicalMaterial({
-    color: 0x4a0b07,
-    emissive: 0xb81a14,
-    emissiveIntensity: 0.45,
-    roughness: 0.12,
-    metalness: 0.1,
-    transmission: 0.55,
-    thickness: 1.5,
+    color: 0x5c0e08,
+    emissive: 0xc92016,
+    emissiveIntensity: 0.52,
+    roughness: 0.14,
+    metalness: 0.12,
+    clearcoat: 1.0,
+    transparent: true,
+    opacity: 0.9,
   });
   const coreLiquid = new THREE.Mesh(coreGeo, coreMat);
   coreLiquid.visible = false;

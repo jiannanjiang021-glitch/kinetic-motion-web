@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Sparkles } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
+import { observeVisibility } from '../utils/visibility';
 
 const VERT = /* glsl */ `
   uniform float uTime;
@@ -151,7 +152,7 @@ export function LiquidMetablobCard() {
     camera.position.z = 4.35;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     container.appendChild(renderer.domElement);
 
@@ -162,7 +163,8 @@ export function LiquidMetablobCard() {
       uFinish: { value: 0 },
     };
 
-    const geo = new THREE.IcosahedronGeometry(1.18, 64);
+    // Detail 28 gives silky spherical form at 5.5x less vertex-shader cost than detail 64
+    const geo = new THREE.IcosahedronGeometry(1.18, 28);
     const mat = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
@@ -182,8 +184,14 @@ export function LiquidMetablobCard() {
     window.addEventListener('resize', onResize);
 
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(container, (v) => {
+      isVisible = v;
+    });
     const clock = new THREE.Clock();
     const loop = () => {
+      raf = requestAnimationFrame(loop);
+      if (!isVisible) return;
       const t = clock.getElapsedTime();
       const s = stateRef.current;
       s.hover += (s.targetHover - s.hover) * 0.08;
@@ -195,11 +203,11 @@ export function LiquidMetablobCard() {
       mesh.rotation.y = t * 0.28 + s.mx * 0.55;
       mesh.rotation.x = Math.sin(t * 0.22) * 0.25 + s.my * 0.45;
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
       geo.dispose();

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowUp, Sparkles } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
+import { observeVisibility } from '../utils/visibility';
 
 interface FinaleSectionProps {
   onBackToTop: () => void;
@@ -92,9 +93,15 @@ export function FinaleSection({ onBackToTop }: FinaleSectionProps) {
     };
 
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(canvas, (v) => {
+      isVisible = v;
+    });
     let frameCount = 0;
 
     const render = () => {
+      raf = requestAnimationFrame(render);
+      if (!isVisible) return;
       frameCount++;
       if (chargingRef.current) {
         chargeLevelRef.current = Math.min(1, chargeLevelRef.current + 0.018);
@@ -213,12 +220,11 @@ export function FinaleSection({ onBackToTop }: FinaleSectionProps) {
         ctx.fillStyle = `rgba(220, 232, 255, ${flashAlpha})`;
         ctx.fillRect(0, 0, width, height);
       }
-
-      raf = requestAnimationFrame(render);
     };
     raf = requestAnimationFrame(render);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', onMove);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Globe2, MapPin } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
+import { observeVisibility } from '../utils/visibility';
 
 interface CityNode {
   id: string;
@@ -62,18 +63,10 @@ function isApproxLand(lat: number, lng: number): boolean {
   return false;
 }
 
-interface ProjectedCity {
-  city: CityNode;
-  x: number;
-  y: number;
-  visible: boolean;
-  depth: number;
-}
-
 export function AuraGlobe3D() {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const labelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [selectedCity, setSelectedCity] = useState<string>('tokyo');
-  const [labels, setLabels] = useState<ProjectedCity[]>([]);
   const focusFnRef = useRef<((city: CityNode) => void) | null>(null);
 
   useEffect(() => {
@@ -90,7 +83,7 @@ export function AuraGlobe3D() {
     camera.position.set(0, 0.2, 6.2);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     container.appendChild(renderer.domElement);
 
@@ -278,11 +271,15 @@ export function AuraGlobe3D() {
     const worldPos = new THREE.Vector3();
     const projPos = new THREE.Vector3();
     let raf = 0;
-    let frame = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(container, (v) => {
+      isVisible = v;
+    });
     const clock = new THREE.Clock();
 
     const animate = () => {
-      frame++;
+      raf = requestAnimationFrame(animate);
+      if (!isVisible) return;
       const t = clock.getElapsedTime();
 
       if (!dragging) {
@@ -308,31 +305,29 @@ export function AuraGlobe3D() {
         fa.curve.getPoint(u, fa.pulseMesh.position);
       }
 
-      // Project 3D city markers into floating glass tooltip pills (throttled to 30fps for zero React overhead)
-      if (frame % 2 === 0 && container) {
+      // Zero-rerender direct DOM GPU transform for 3D-projected city avatar tooltips
+      if (container) {
         const cw = container.clientWidth;
         const ch = container.clientHeight;
-        const nextLabels: ProjectedCity[] = CITIES.map((city, idx) => {
+        for (let idx = 0; idx < CITIES.length; idx++) {
+          const el = labelRefs.current[idx];
+          if (!el) continue;
           worldPos.copy(cityVecs[idx]).applyMatrix4(globeGroup.matrixWorld);
           const visible = worldPos.z > 0.25;
           projPos.copy(worldPos).project(camera);
-          return {
-            city,
-            x: (projPos.x * 0.5 + 0.5) * cw,
-            y: (-projPos.y * 0.5 + 0.5) * ch,
-            visible,
-            depth: worldPos.z,
-          };
-        });
-        setLabels(nextLabels);
+          const x = (projPos.x * 0.5 + 0.5) * cw;
+          const y = (-projPos.y * 0.5 + 0.5) * ch;
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -135%)`;
+          el.style.opacity = visible ? '1' : '0';
+        }
       }
 
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(animate);
     };
     raf = requestAnimationFrame(animate);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       container.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
@@ -420,18 +415,18 @@ export function AuraGlobe3D() {
             className="w-full h-full cursor-grab active:cursor-grabbing"
           />
 
-          {/* Live 3D-Projected City Avatar Tooltips */}
+          {/* Live 3D-Projected City Avatar Tooltips (zero React re-renders!) */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            {labels.map(({ city, x, y, visible }) => (
+            {CITIES.map((city, idx) => (
               <div
                 key={city.id}
-                style={{
-                  transform: `translate3d(${x}px, ${y}px, 0) translate(-50%, -135%)`,
-                  opacity: visible ? 1 : 0,
+                ref={(el) => {
+                  labelRefs.current[idx] = el;
                 }}
-                className="absolute top-0 left-0 transition-opacity duration-300"
+                style={{ opacity: 0 }}
+                className="absolute top-0 left-0 will-change-transform transition-opacity duration-200"
               >
-                <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#111218]/85 backdrop-blur-md border border-white/15 shadow-xl whitespace-nowrap">
+                <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#111218]/90 border border-white/15 shadow-xl whitespace-nowrap">
                   <span
                     className="w-4 h-4 rounded-full flex items-center justify-center font-mono-tech text-[8px] font-bold text-[#0a0a0c]"
                     style={{ backgroundColor: city.badgeColor }}

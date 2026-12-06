@@ -3,6 +3,7 @@ import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowUp, Flame } from 'lucide-react';
 import { FLAVOR_SPECS, type CokeFlavor } from './cokeTextures';
 import { cokeSound } from './cokeSound';
+import { observeVisibility } from '../utils/visibility';
 
 interface CokeFinalePopProps {
   flavor: CokeFlavor;
@@ -90,8 +91,14 @@ export function CokeFinalePop({ flavor, onBackToTop }: CokeFinalePopProps) {
     };
 
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(canvas, (v) => {
+      isVisible = v;
+    });
     let frame = 0;
     const render = () => {
+      raf = requestAnimationFrame(render);
+      if (!isVisible) return;
       frame++;
       if (chargingRef.current) {
         pressureRef.current = Math.min(1, pressureRef.current + 0.02);
@@ -161,12 +168,11 @@ export function CokeFinalePop({ flavor, onBackToTop }: CokeFinalePopProps) {
         ctx.fillStyle = `rgba(255, 232, 210, ${flash})`;
         ctx.fillRect(0, 0, width, height);
       }
-
-      raf = requestAnimationFrame(render);
     };
     raf = requestAnimationFrame(render);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };

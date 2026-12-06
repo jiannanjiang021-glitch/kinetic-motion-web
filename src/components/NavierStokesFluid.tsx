@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, forwardRef } from 'react';
 import { soundEngine } from '../utils/sound';
+import { observeVisibility } from '../utils/visibility';
 import type { ThemePreset } from './DirectorHud';
 
 export interface FluidHandle {
@@ -402,10 +403,10 @@ export const NavierStokesFluid = forwardRef<FluidHandle, NavierStokesFluidProps>
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
 
-      const simW = 256;
-      const simH = 160;
-      const dyeW = 768;
-      const dyeH = 480;
+      const simW = 192;
+      const simH = 120;
+      const dyeW = 512;
+      const dyeH = 320;
 
       const velocity = createDoubleFBO(simW, simH);
       const dye = createDoubleFBO(dyeW, dyeH);
@@ -516,10 +517,19 @@ export const NavierStokesFluid = forwardRef<FluidHandle, NavierStokesFluidProps>
       canvas.addEventListener('mousedown', onDown, { passive: true });
 
       let raf = 0;
+      let isVisible = true;
+      const stopVis = observeVisibility(canvas, (v) => {
+        isVisible = v;
+      });
       let lastTime = performance.now();
       let autoPulseTimer = 0;
 
       const step = (now: number) => {
+        raf = requestAnimationFrame(step);
+        if (!isVisible) {
+          lastTime = now;
+          return;
+        }
         const dt = Math.min((now - lastTime) * 0.001, 0.0166);
         lastTime = now;
         autoPulseTimer += dt;
@@ -570,11 +580,11 @@ export const NavierStokesFluid = forwardRef<FluidHandle, NavierStokesFluidProps>
         blit(pressure.write, clearProg.program);
         pressure.swap();
 
-        // 5. Pressure Jacobi solver (16 iterations)
+        // 5. Pressure Jacobi solver (10 iterations — silky smooth at 60fps)
         gl.useProgram(pressProg.program);
         gl.uniform2f(pressProg.uniforms.texelSize, simTexelX, simTexelY);
         gl.uniform1i(pressProg.uniforms.uDivergence, divergence.attach(0));
-        for (let i = 0; i < 16; i++) {
+        for (let i = 0; i < 10; i++) {
           gl.uniform1i(pressProg.uniforms.uPressure, pressure.read.attach(1));
           blit(pressure.write, pressProg.program);
           pressure.swap();
@@ -611,13 +621,12 @@ export const NavierStokesFluid = forwardRef<FluidHandle, NavierStokesFluidProps>
         gl.uniform2f(displayProg.uniforms.texelSize, 1 / dyeW, 1 / dyeH);
         gl.uniform1i(displayProg.uniforms.uTexture, dye.read.attach(0));
         blit(null, displayProg.program);
-
-        raf = requestAnimationFrame(step);
       };
 
       raf = requestAnimationFrame(step);
 
       return () => {
+        stopVis();
         cancelAnimationFrame(raf);
         window.removeEventListener('resize', resizeCanvas);
         canvas.removeEventListener('mousemove', onMove);

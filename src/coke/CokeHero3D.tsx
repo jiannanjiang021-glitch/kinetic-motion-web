@@ -15,6 +15,7 @@ import {
   type CokeFlavor,
 } from './cokeTextures';
 import { cokeSound } from './cokeSound';
+import { observeVisibility } from '../utils/visibility';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -79,7 +80,7 @@ export function CokeHero3D({ flavor, setFlavor, onExplore }: CokeHero3DProps) {
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.24;
@@ -111,18 +112,18 @@ export function CokeHero3D({ flavor, setFlavor, onExplore }: CokeHero3DProps) {
     scene.add(can.root);
     canRef.current = can;
 
-    // 14 floating translucent crystal ice cubes
+    // Fast single-pass crystalline ice PBR material (avoids transmission double-scene render target!)
     const iceMat = new THREE.MeshPhysicalMaterial({
-      color: 0xeaf6ff,
+      color: 0xdff2ff,
+      emissive: 0x16293d,
+      emissiveIntensity: 0.25,
       roughness: 0.08,
-      metalness: 0.02,
-      transmission: 0.92,
-      ior: 1.31,
-      thickness: 1.35,
+      metalness: 0.12,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
+      clearcoatRoughness: 0.05,
+      envMapIntensity: 2.2,
       transparent: true,
-      opacity: 0.96,
+      opacity: 0.72,
     });
 
     const iceBodies: IceBody[] = [];
@@ -261,9 +262,15 @@ export function CokeHero3D({ flavor, setFlavor, onExplore }: CokeHero3DProps) {
 
     const diff = new THREE.Vector3();
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(section, (v) => {
+      isVisible = v;
+    });
     const clock = new THREE.Clock();
 
     const animate = () => {
+      raf = requestAnimationFrame(animate);
+      if (!isVisible) return;
       const t = clock.getElapsedTime();
       const sp = scrollState.progress;
 
@@ -335,11 +342,11 @@ export function CokeHero3D({ flavor, setFlavor, onExplore }: CokeHero3DProps) {
       posAttr.needsUpdate = true;
 
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(animate);
     };
     raf = requestAnimationFrame(animate);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('resize', onResize);

@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
+import { observeVisibility } from '../utils/visibility';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -79,10 +80,16 @@ function GenerativeArtCanvas({ kind, hovered }: { kind: ArtWork['kind']; hovered
     resize();
 
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(canvas, (v) => {
+      isVisible = v;
+    });
     let t = 0;
     let boost = 1;
 
     const render = () => {
+      raf = requestAnimationFrame(render);
+      if (!isVisible) return;
       boost += ((hoverRef.current ? 2.2 : 1) - boost) * 0.08;
       t += 0.016 * boost;
 
@@ -164,12 +171,13 @@ function GenerativeArtCanvas({ kind, hovered }: { kind: ArtWork['kind']; hovered
           ctx.stroke();
         }
       }
-
-      raf = requestAnimationFrame(render);
     };
     raf = requestAnimationFrame(render);
 
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      stopVis();
+      cancelAnimationFrame(raf);
+    };
   }, [kind]);
 
   return <canvas ref={canvasRef} className="w-full h-full block" />;

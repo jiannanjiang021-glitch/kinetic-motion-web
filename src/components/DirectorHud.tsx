@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX, Sparkles, SlidersHorizontal, ArrowUpRight } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
 
@@ -9,7 +9,6 @@ interface DirectorHudProps {
   setTheme: (t: ThemePreset) => void;
   ghostTrail: boolean;
   setGhostTrail: (v: boolean) => void;
-  scrollProgress: number;
   onJumpTo: (id: string) => void;
   onSwitchToCoke?: () => void;
   onSwitchToAura?: () => void;
@@ -26,7 +25,6 @@ export function DirectorHud({
   setTheme,
   ghostTrail,
   setGhostTrail,
-  scrollProgress,
   onJumpTo,
   onSwitchToCoke,
   onSwitchToAura,
@@ -34,6 +32,19 @@ export function DirectorHud({
   const [fps, setFps] = useState(60);
   const [soundOn, setSoundOn] = useState(false);
   const [hudOpen, setHudOpen] = useState(false);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const pctRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    const onScrollProgress = (e: Event) => {
+      const p = (e as CustomEvent<number>).detail || 0;
+      const pct = Math.round(p * 100);
+      if (barRef.current) barRef.current.style.width = `${pct}%`;
+      if (pctRef.current) pctRef.current.textContent = `${String(pct).padStart(2, '0')}%`;
+    };
+    window.addEventListener('kinetic-scroll', onScrollProgress);
+    return () => window.removeEventListener('kinetic-scroll', onScrollProgress);
+  }, []);
 
   useEffect(() => {
     let frames = 0;
@@ -65,8 +76,9 @@ export function DirectorHud({
       {/* Top 2px laser scroll progress bar */}
       <div className="fixed top-0 left-0 right-0 h-[2px] z-[65] bg-white/[0.06] pointer-events-none">
         <div
-          className="h-full bg-[var(--accent-primary)] shadow-[0_0_12px_var(--accent-glow)] transition-[width] duration-75"
-          style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+          ref={barRef}
+          className="h-full bg-[var(--accent-primary)] shadow-[0_0_12px_var(--accent-glow)]"
+          style={{ width: '0%' }}
         />
       </div>
 
@@ -109,7 +121,7 @@ export function DirectorHud({
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400" />
             <span>{fps} FPS</span>
             <span className="text-white/25">|</span>
-            <span>{String(Math.round(scrollProgress * 100)).padStart(2, '0')}%</span>
+            <span ref={pctRef}>00%</span>
           </div>
 
           <button

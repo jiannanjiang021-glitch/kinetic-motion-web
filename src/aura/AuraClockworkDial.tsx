@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Waves, Compass } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
+import { observeVisibility } from '../utils/visibility';
 
 type DialMode = 'chrono' | 'harmonic' | 'orbital';
 
@@ -13,8 +14,8 @@ const DIAL_MODES: { id: DialMode; label: string; icon: typeof Clock }[] = [
 
 export function AuraClockworkDial() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const readoutRef = useRef<HTMLDivElement | null>(null);
   const [mode, setMode] = useState<DialMode>('chrono');
-  const [readout, setReadout] = useState({ deg: '000.0°', hz: '60.0 Hz' });
   const modeRef = useRef<DialMode>('chrono');
   modeRef.current = mode;
 
@@ -54,6 +55,10 @@ export function AuraClockworkDial() {
     canvas.addEventListener('mouseleave', onLeave, { passive: true });
 
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(canvas, (v) => {
+      isVisible = v;
+    });
     let frame = 0;
     const start = performance.now();
 
@@ -65,6 +70,8 @@ export function AuraClockworkDial() {
     };
 
     const render = (now: number) => {
+      raf = requestAnimationFrame(render);
+      if (!isVisible) return;
       frame++;
       const t = (now - start) * 0.001;
       const m = modeRef.current;
@@ -195,15 +202,14 @@ export function AuraClockworkDial() {
 
       // Center delicate micro-telemetry
       const degVal = (((handAngle * 180) / Math.PI + 450) % 360).toFixed(1).padStart(5, '0');
-      if (frame % 6 === 0) {
-        setReadout({ deg: `${degVal}°`, hz: m === 'chrono' ? '4.0 Hz BEAT' : '60.0 FPS' });
+      if (frame % 6 === 0 && readoutRef.current) {
+        readoutRef.current.textContent = `${degVal}° · ${m === 'chrono' ? '4.0 Hz BEAT' : '60.0 FPS'}`;
       }
-
-      raf = requestAnimationFrame(render);
     };
     raf = requestAnimationFrame(render);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('mousemove', onMove);
@@ -268,8 +274,11 @@ export function AuraClockworkDial() {
           <div className="pointer-events-none absolute top-6 left-7 font-mono-tech text-[11px] tracking-[0.2em] text-white/45">
             CALIBRE AU-02 · SUB-PIXEL VECTOR
           </div>
-          <div className="pointer-events-none absolute top-6 right-7 font-mono-tech text-[11px] tracking-[0.2em] text-[#e8c9a1] tabular-nums">
-            {readout.deg} · {readout.hz}
+          <div
+            ref={readoutRef}
+            className="pointer-events-none absolute top-6 right-7 font-mono-tech text-[11px] tracking-[0.2em] text-[#e8c9a1] tabular-nums"
+          >
+            000.0° · 4.0 Hz BEAT
           </div>
           <div className="pointer-events-none absolute bottom-6 inset-x-7 flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.2em] text-white/38">
             <span>ORBIT CURSOR AROUND DIAL TO RESONATE TICKS</span>

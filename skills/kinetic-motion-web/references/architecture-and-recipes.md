@@ -76,6 +76,12 @@ const jumpTo = (id: string) => {
    - Always apply `whitespace-nowrap` on pill navigation buttons and mode switchers.
 5. **High-contrast visual QA with CDP screenshots**:
    - On macOS Chromium with WebGL + scrolled pages, `Page.captureScreenshot` without `captureBeyondViewport: true` clips to `window.innerHeight`. Pass `captureBeyondViewport: true` with exact element `clip` bounds to inspect deep sections accurately.
+6. **60/120fps Anti-Jank Iron Laws (Mandatory on Multi-Canvas Pages)**:
+   - **Always pause off-screen canvases**: Wrap every Three.js / WebGL2 / 2D Canvas animation loop with an `IntersectionObserver` (`observeVisibility(el, cb, '180px 0px')`) so only the visible act consumes GPU.
+   - **Zero `setState` in `requestAnimationFrame` or `lenis.on('scroll')`**: Update progress bars, frame counters, and 3D-projected tooltips via direct DOM `ref.style` / `textContent` mutations—never re-render the React root on scroll.
+   - **Avoid `MeshPhysicalMaterial({ transmission > 0 })` on multiple floating objects**: Three.js renders an extra full-scene pass per frame for transmission. Use high `envMapIntensity + clearcoat + transparent` single-pass crystal materials instead.
+   - **Never reallocate Three.js geometries per frame**: For ropes/straps (e.g. Verlet Lanyard), use a pre-allocated `InstancedMesh` updated via `Matrix4` instead of calling `new TubeGeometry()` + `.dispose()` every frame.
+   - **Cap Retina DPR & pre-decode scroll sequences**: Cap Three.js/WebGL DPR to `1.5` (and scroll-sequence Canvas DPR to `1.25` with `{ alpha: false }`), and pre-decode sequence frames via `createImageBitmap()`.
 
 ---
 

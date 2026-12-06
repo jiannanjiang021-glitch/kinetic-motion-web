@@ -52,11 +52,11 @@ const STORY_BEATS: StoryBeat[] = [
   },
   {
     start: 0.76,
-    end: 0.98,
+    end: 0.99,
     kicker: 'ACT 04 // THE 2026 PIPELINE',
     title: 'AI Cinema ×',
     italic: 'Scroll Choreography.',
-    body: 'Generated via Meta Muse Video, extracted to WebP sequence via FFmpeg, driven by Lenis + GSAP.',
+    body: 'Generated via Meta Muse Video, extracted to image sequence via FFmpeg, driven by Lenis + GSAP.',
     align: 'center',
   },
 ];
@@ -65,16 +65,28 @@ function frameUrl(idx: number, ext: string): string {
   return `/sequence/coke/frame_${String(idx + 1).padStart(4, '0')}.${ext}`;
 }
 
+function getBeatIndex(p: number): number {
+  for (let i = 0; i < STORY_BEATS.length; i++) {
+    if (p >= STORY_BEATS[i].start && p <= STORY_BEATS[i].end) return i;
+  }
+  return -1;
+}
+
 export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
   const scrollStageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
-  const [frameCount, setFrameCount] = useState(120);
-  const [loadedCount, setLoadedCount] = useState(0);
+  // Direct DOM refs so 60-120fps scrubbing triggers ZERO React re-renders!
+  const topBarRef = useRef<HTMLDivElement | null>(null);
+  const frameTextRef = useRef<HTMLDivElement | null>(null);
+  const cacheTextRef = useRef<HTMLDivElement | null>(null);
+  const pctTextRef = useRef<HTMLDivElement | null>(null);
+  const scrollPromptRef = useRef<HTMLDivElement | null>(null);
+
+  const [loadPct, setLoadPct] = useState(0);
   const [ready, setReady] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [currentFrame, setCurrentFrame] = useState(1);
+  const [beatIdx, setBeatIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(false);
 
   const autoPlayRef = useRef(false);
@@ -84,51 +96,48 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
     document.title = 'COCA·COLA // Scroll-Scrubbed AI Cinema';
   }, []);
 
-  // Load manifest + preload all WebP sequence frames into memory for zero-jank 120fps scrubbing
   useEffect(() => {
     let cancelled = false;
-    const images: HTMLImageElement[] = [];
+    const bitmaps: (ImageBitmap | HTMLImageElement | null)[] = [];
     const targetFrameRef = { current: 0 };
     const smoothFrameRef = { current: 0 };
     let totalFrames = 120;
+    let lastBeat = 0;
 
-    const drawFrame = (img: HTMLImageElement) => {
-      const canvas = canvasRef.current;
-      if (!canvas || !img.complete || img.naturalWidth === 0) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d', { alpha: false }) || null;
 
+    const drawSource = (src: ImageBitmap | HTMLImageElement) => {
+      if (!canvas || !ctx) return;
       const cw = canvas.width;
       const ch = canvas.height;
-      const iw = img.naturalWidth;
-      const ih = img.naturalHeight;
+      const iw = 'naturalWidth' in src ? src.naturalWidth : src.width;
+      const ih = 'naturalHeight' in src ? src.naturalHeight : src.height;
+      if (!iw || !ih) return;
 
-      // Perfect full-bleed object-cover projection
       const scale = Math.max(cw / iw, ch / ih);
       const dw = iw * scale;
       const dh = ih * scale;
       const dx = (cw - dw) * 0.5;
       const dy = (ch - dh) * 0.5;
-
-      ctx.clearRect(0, 0, cw, ch);
-      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.drawImage(src, dx, dy, dw, dh);
     };
 
     const resizeCanvas = () => {
-      const canvas = canvasRef.current;
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Cap DPR at 1.25 to match 1152px source frames — slashes GPU fill rate by ~60% on Retina displays!
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
       canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
-      const idx = Math.min(images.length - 1, Math.max(0, Math.round(smoothFrameRef.current)));
-      if (images[idx]) drawFrame(images[idx]);
+      const idx = Math.min(bitmaps.length - 1, Math.max(0, Math.round(smoothFrameRef.current)));
+      const src = bitmaps[idx];
+      if (src) drawSource(src);
     };
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Lenis smooth inertia scroll
     const lenis = new Lenis({
-      duration: 1.35,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -141,6 +150,20 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
     let st: ScrollTrigger | null = null;
     let raf = 0;
 
+    const updateProgressDom = (p: number) => {
+      const pct = Math.round(p * 100);
+      if (topBarRef.current) topBarRef.current.style.width = `${pct}%`;
+      if (pctTextRef.current) pctTextRef.current.textContent = `PROGRESS ${String(pct).padStart(2, '0')}%`;
+      if (scrollPromptRef.current) {
+        scrollPromptRef.current.style.opacity = p < 0.08 ? '1' : '0';
+      }
+      const nextBeat = getBeatIndex(p);
+      if (nextBeat !== lastBeat) {
+        lastBeat = nextBeat;
+        setBeatIdx(nextBeat);
+      }
+    };
+
     const initSequence = async () => {
       let ext = 'jpg';
       try {
@@ -151,32 +174,71 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
           if (data.ext) ext = data.ext;
         }
       } catch {
-        // Use fallback 120 jpg
+        // Fallback 120 jpg
       }
       if (cancelled) return;
-      setFrameCount(totalFrames);
+
+      for (let i = 0; i < totalFrames; i++) bitmaps.push(null);
 
       let loaded = 0;
-      for (let i = 0; i < totalFrames; i++) {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = frameUrl(i, ext);
-        img.onload = () => {
-          if (cancelled) return;
-          loaded++;
-          setLoadedCount(loaded);
-          if (i === 0) drawFrame(img);
-          if (loaded >= Math.min(18, totalFrames)) {
-            setReady(true);
+      const canBitmap = typeof createImageBitmap === 'function';
+
+      // Controlled concurrent pre-decode into GPU-ready ImageBitmaps (zero main-thread decode jank while scrubbing!)
+      const loadOne = async (i: number) => {
+        try {
+          if (canBitmap) {
+            const resp = await fetch(frameUrl(i, ext));
+            const blob = await resp.blob();
+            const bmp = await createImageBitmap(blob);
+            if (cancelled) {
+              bmp.close();
+              return;
+            }
+            bitmaps[i] = bmp;
+            if (i === 0) drawSource(bmp);
+          } else {
+            await new Promise<void>((resolve) => {
+              const img = new Image();
+              img.decoding = 'async';
+              img.src = frameUrl(i, ext);
+              img.onload = () => {
+                if (!cancelled) {
+                  bitmaps[i] = img;
+                  if (i === 0) drawSource(img);
+                }
+                resolve();
+              };
+              img.onerror = () => resolve();
+            });
           }
-        };
-        img.onerror = () => {
-          if (cancelled) return;
-          loaded++;
-          setLoadedCount(loaded);
-        };
-        images.push(img);
-      }
+        } catch {
+          // Skip failed frame gracefully
+        }
+        if (cancelled) return;
+        loaded++;
+        const pct = Math.min(100, Math.round((loaded / totalFrames) * 100));
+        if (loaded <= 22 || loaded % 6 === 0 || loaded === totalFrames) {
+          setLoadPct(pct);
+          if (cacheTextRef.current) {
+            cacheTextRef.current.textContent = `GPU BITMAP BUFFER · ${pct}% CACHED`;
+          }
+        }
+        if (loaded >= Math.min(18, totalFrames)) {
+          setReady(true);
+        }
+      };
+
+      // Load in clean waves of 10 so network + GPU upload never stalls UI
+      (async () => {
+        for (let i = 0; i < totalFrames; i += 10) {
+          if (cancelled) break;
+          const batch: Promise<void>[] = [];
+          for (let j = i; j < Math.min(i + 10, totalFrames); j++) {
+            batch.push(loadOne(j));
+          }
+          await Promise.all(batch);
+        }
+      })();
 
       if (scrollStageRef.current) {
         st = ScrollTrigger.create({
@@ -187,7 +249,7 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
           onUpdate: (self) => {
             if (!autoPlayRef.current) {
               targetFrameRef.current = self.progress * (totalFrames - 1);
-              setProgress(self.progress);
+              updateProgressDom(self.progress);
             }
           },
         });
@@ -196,17 +258,18 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
       let lastDrawn = -1;
       const loop = () => {
         if (autoPlayRef.current && totalFrames > 1) {
-          targetFrameRef.current = (targetFrameRef.current + 0.42) % (totalFrames - 1);
-          setProgress(targetFrameRef.current / (totalFrames - 1));
+          targetFrameRef.current = (targetFrameRef.current + 0.35) % (totalFrames - 1);
+          updateProgressDom(targetFrameRef.current / (totalFrames - 1));
         }
 
-        // Silky sub-frame interpolation damping
-        smoothFrameRef.current += (targetFrameRef.current - smoothFrameRef.current) * 0.16;
+        smoothFrameRef.current += (targetFrameRef.current - smoothFrameRef.current) * 0.22;
         const idx = Math.min(totalFrames - 1, Math.max(0, Math.round(smoothFrameRef.current)));
-        if (idx !== lastDrawn && images[idx]?.complete && images[idx].naturalWidth > 0) {
-          drawFrame(images[idx]);
+        if (idx !== lastDrawn && bitmaps[idx]) {
+          drawSource(bitmaps[idx]!);
           lastDrawn = idx;
-          setCurrentFrame(idx + 1);
+          if (frameTextRef.current) {
+            frameTextRef.current.textContent = `FRAME ${String(idx + 1).padStart(3, '0')} / ${String(totalFrames).padStart(3, '0')}`;
+          }
         }
         raf = requestAnimationFrame(loop);
       };
@@ -223,24 +286,25 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
       lenis.destroy();
       lenisRef.current = null;
       window.removeEventListener('resize', resizeCanvas);
+      for (const b of bitmaps) {
+        if (b && 'close' in b) b.close();
+      }
     };
   }, []);
 
-  const loadPct = Math.min(100, Math.round((loadedCount / Math.max(1, frameCount)) * 100));
-  const activeBeat = STORY_BEATS.find((b) => progress >= b.start && progress <= b.end) || null;
+  const activeBeat = beatIdx >= 0 ? STORY_BEATS[beatIdx] : null;
 
   return (
     <div className="relative min-h-screen bg-[#080506] text-[#faf8f4]">
-      {/* Initial preloader until first 18 frames are warm in memory */}
       <AnimatePresence>
         {!ready && (
           <motion.div
             className="fixed inset-0 z-[100] bg-[#080506] flex flex-col items-center justify-center gap-5"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.55 } }}
+            exit={{ opacity: 0, transition: { duration: 0.45 } }}
           >
             <div className="font-mono-tech text-[11px] uppercase tracking-[0.28em] text-[#e61a27]">
-              PRELOADING CINEMA SEQUENCE
+              PRE-DECODING GPU CINEMA FRAMES
             </div>
             <div className="font-editorial italic text-6xl text-[#faf8f4] tabular-nums">
               {String(loadPct).padStart(2, '0')}%
@@ -255,17 +319,18 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
         )}
       </AnimatePresence>
 
-      {/* Top thin scroll-progress laser */}
+      {/* Top thin scroll-progress laser (DOM-updated at 0 React cost) */}
       <div className="fixed top-0 inset-x-0 h-[2px] z-[70] bg-white/10 pointer-events-none">
         <div
+          ref={topBarRef}
           className="h-full bg-[#e61a27] shadow-[0_0_12px_#e61a27]"
-          style={{ width: `${Math.round(progress * 100)}%` }}
+          style={{ width: '0%' }}
         />
       </div>
 
-      {/* Ultra-slim floating glass navbar */}
+      {/* Lightweight opaque-tinted pill navbar (removed heavy backdrop-blur-2xl over full-screen canvas) */}
       <header className="fixed top-5 inset-x-0 z-[60] px-5 md:px-10 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-[1160px] flex items-center justify-between px-4 py-2 rounded-full bg-[#0d0708]/68 backdrop-blur-2xl border border-white/[0.12] shadow-2xl">
+        <div className="pointer-events-auto w-full max-w-[1160px] flex items-center justify-between px-4 py-2 rounded-full bg-[#0d0708]/88 border border-white/[0.14] shadow-2xl">
           <div className="flex items-center gap-2.5 pl-1.5">
             <Film className="w-4 h-4 text-[#e61a27]" />
             <span className="font-editorial italic text-xl leading-none">Coca·Cola</span>
@@ -309,30 +374,27 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
         </div>
       </header>
 
-      {/* 520vh Scroll-Scrubbed Sticky Cinema Stage */}
-      <div ref={scrollStageRef} className="relative h-[520vh] w-full">
+      <div ref={scrollStageRef} className="relative h-[500vh] w-full">
         <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#080506]">
           <canvas ref={canvasRef} className="w-full h-full block" />
 
-          {/* Luxury atmospheric edge vignette */}
           <div
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(8,5,6,0.52) 0%, rgba(8,5,6,0.06) 28%, rgba(8,5,6,0.12) 72%, rgba(8,5,6,0.82) 100%)',
+                'linear-gradient(180deg, rgba(8,5,6,0.48) 0%, rgba(8,5,6,0.06) 28%, rgba(8,5,6,0.12) 72%, rgba(8,5,6,0.82) 100%)',
             }}
           />
 
-          {/* Timed Editorial Story Beats Choreographed to Scroll Progress */}
           <div className="pointer-events-none absolute inset-0 flex items-center px-6 md:px-16">
             <AnimatePresence mode="wait">
               {activeBeat && (
                 <motion.div
                   key={activeBeat.kicker}
-                  initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, y: -18, filter: 'blur(6px)' }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -16 }}
+                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                   className={`w-full max-w-[1280px] mx-auto flex flex-col ${
                     activeBeat.align === 'center'
                       ? 'items-center text-center'
@@ -341,7 +403,7 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
                         : 'items-start text-left'
                   }`}
                 >
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/45 backdrop-blur-xl border border-white/15 font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#ff6b72] mb-5">
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/65 border border-white/15 font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#ff6b72] mb-5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#e61a27]" />
                     <span>{activeBeat.kicker}</span>
                   </div>
@@ -360,32 +422,32 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
             </AnimatePresence>
           </div>
 
-          {/* Bottom Cinema Timecode & Scroll Prompt */}
           <div className="pointer-events-none absolute bottom-7 inset-x-6 md:inset-x-12 flex items-end justify-between font-mono-tech text-[11px] uppercase tracking-[0.2em] text-white/60">
             <div className="space-y-1">
-              <div className="text-white/90 tabular-nums">
-                FRAME {String(currentFrame).padStart(3, '0')} / {String(frameCount).padStart(3, '0')}
+              <div ref={frameTextRef} className="text-white/90 tabular-nums">
+                FRAME 001 / 120
               </div>
-              <div className="text-[10px] text-white/45">
-                WEBP SEQUENCE BUFFER · {loadPct}% CACHED
+              <div ref={cacheTextRef} className="text-[10px] text-white/45">
+                GPU BITMAP BUFFER · 0% CACHED
               </div>
             </div>
 
-            {progress < 0.08 ? (
-              <div className="flex items-center gap-2 text-white/80 animate-bounce">
+            <div className="flex flex-col items-end gap-1">
+              <div
+                ref={scrollPromptRef}
+                className="flex items-center gap-2 text-white/80 transition-opacity duration-300"
+              >
                 <span>SCROLL TO SCRUB CINEMA</span>
                 <ArrowDown className="w-3.5 h-3.5 text-[#e61a27]" />
               </div>
-            ) : (
-              <div className="text-right text-[10px] text-white/55 tabular-nums">
-                PROGRESS {String(Math.round(progress * 100)).padStart(2, '0')}%
+              <div ref={pctTextRef} className="text-right text-[10px] text-white/55 tabular-nums">
+                PROGRESS 00%
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Clean Editorial Post-Cinema Specification Footer */}
       <section className="relative bg-[#080506] border-t border-white/10 py-28 px-6 md:px-12">
         <div className="max-w-[1160px] mx-auto flex flex-col items-center text-center space-y-8">
           <div className="font-mono-tech text-[11px] uppercase tracking-[0.26em] text-[#e61a27]">
@@ -396,9 +458,9 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full pt-4 text-left">
             {[
-              { n: '01', t: 'Meta Muse Video', d: 'Generate a seamless 5–8s orbital product film from a 2K studio hero keyframe.' },
-              { n: '02', t: 'FFmpeg WebP Sequence', d: 'Extract 120 crisp WebP frames (~4 MB total) for instant memory-resident scrubbing.' },
-              { n: '03', t: 'Lenis + GSAP Canvas', d: 'Bind scroll progress with sub-frame inertia damping and timed serif story beats.' },
+              { n: '01', t: 'Meta Muse Video', d: 'Generate a seamless 5–10s orbital product film from a 2K studio hero keyframe.' },
+              { n: '02', t: 'FFmpeg GPU Sequence', d: 'Extract 120 frames pre-decoded into GPU ImageBitmaps for zero-jank scrubbing.' },
+              { n: '03', t: 'Lenis + GSAP Canvas', d: 'Zero React re-renders per scroll frame with sub-frame inertia damping.' },
             ].map((card) => (
               <div key={card.n} className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
                 <div className="font-mono-tech text-xs text-[#e61a27]">{card.n}</div>
@@ -409,7 +471,7 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
           </div>
 
           <button
-            onClick={() => lenisRef.current?.scrollTo(0, { duration: 1.8 })}
+            onClick={() => lenisRef.current?.scrollTo(0, { duration: 1.6 })}
             className="mt-4 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#faf8f4] text-[#080506] text-xs font-medium hover:bg-[#e61a27] hover:text-white transition-colors"
           >
             <span>Rewind Sequence</span>

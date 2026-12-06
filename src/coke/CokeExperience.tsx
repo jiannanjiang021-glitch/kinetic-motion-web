@@ -21,9 +21,9 @@ interface CokeExperienceProps {
 export function CokeExperience({ onSwitchToLab }: CokeExperienceProps) {
   const [flavor, setFlavor] = useState<CokeFlavor>('classic');
   const [soundOn, setSoundOn] = useState(true);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [preloaderOpen, setPreloaderOpen] = useState(true);
   const lenisRef = useRef<Lenis | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.title = 'COCA·COLA // 3.5°C Realtime 3D Experience';
@@ -44,7 +44,9 @@ export function CokeExperience({ onSwitchToLab }: CokeExperienceProps) {
 
     lenis.on('scroll', (e: { progress: number }) => {
       ScrollTrigger.update();
-      setScrollProgress(e.progress || 0);
+      if (barRef.current) {
+        barRef.current.style.width = `${Math.round((e.progress || 0) * 100)}%`;
+      }
     });
 
     const tick = (time: number) => lenis.raf(time * 1000);
@@ -111,9 +113,10 @@ export function CokeExperience({ onSwitchToLab }: CokeExperienceProps) {
       {/* Top Crimson Laser Scroll Bar */}
       <div className="fixed top-0 left-0 right-0 h-[2px] z-[65] bg-white/[0.06] pointer-events-none">
         <div
-          className="h-full transition-[width] duration-75"
+          ref={barRef}
+          className="h-full"
           style={{
-            width: `${Math.round(scrollProgress * 100)}%`,
+            width: '0%',
             backgroundColor: spec.accentHex,
             boxShadow: `0 0 12px ${spec.accentHex}`,
           }}

@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
 import { ArrowDown, Zap, Orbit, Dna, Atom } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
+import { observeVisibility } from '../utils/visibility';
 import type { ThemePreset } from './DirectorHud';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -109,7 +110,7 @@ export function Hero3DStage({ theme, onExplore }: Hero3DStageProps) {
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.26;
@@ -370,9 +371,15 @@ export function Hero3DStage({ theme, onExplore }: Hero3DStageProps) {
     const diff = new THREE.Vector3();
     const homeTarget = new THREE.Vector3();
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(section, (v) => {
+      isVisible = v;
+    });
     const clock = new THREE.Clock();
 
     const animate = () => {
+      raf = requestAnimationFrame(animate);
+      if (!isVisible) return;
       const t = clock.getElapsedTime();
       const sp = scrollState.progress;
       const form = formationRef.current;
@@ -472,12 +479,12 @@ export function Hero3DStage({ theme, onExplore }: Hero3DStageProps) {
       }
 
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(animate);
     };
 
     raf = requestAnimationFrame(animate);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       window.removeEventListener('mousemove', onPointerMove);
       window.removeEventListener('resize', onResize);

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Flame, Sparkles, Grid3X3, Droplets, Sliders, Image as ImageIcon } from 'lucide-react';
 import { FLAVOR_SPECS, type CokeFlavor } from './cokeTextures';
 import { cokeSound } from './cokeSound';
+import { observeVisibility } from '../utils/visibility';
 
 interface CokeFluidAndPosterLabProps {
   flavor: CokeFlavor;
@@ -289,8 +290,14 @@ function CaramelFluidChamber({ flavor }: { flavor: CokeFlavor }) {
     canvas.addEventListener('mousedown', onDown, { passive: true });
 
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(canvas, (v) => {
+      isVisible = v;
+    });
     let t = 0;
     const render = () => {
+      raf = requestAnimationFrame(render);
+      if (!isVisible) return;
       t += 0.016;
       ctx.fillStyle = 'rgba(11, 5, 6, 0.16)';
       ctx.fillRect(0, 0, width, height);
@@ -347,12 +354,11 @@ function CaramelFluidChamber({ flavor }: { flavor: CokeFlavor }) {
         ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, Math.max(0.6, b.r * 0.25), 0, Math.PI * 2);
         ctx.fill();
       }
-
-      raf = requestAnimationFrame(render);
     };
     raf = requestAnimationFrame(render);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('mousemove', onMove);
@@ -509,7 +515,13 @@ export function CokeFluidAndPosterLab({ flavor }: CokeFluidAndPosterLabProps) {
     canvas.addEventListener('mousedown', onDown, { passive: true });
 
     let raf = 0;
+    let isVisible = true;
+    const stopVis = observeVisibility(canvas, (v) => {
+      isVisible = v;
+    });
     const render = () => {
+      raf = requestAnimationFrame(render);
+      if (!isVisible) return;
       const nowSec = (performance.now() - startTime) * 0.001;
       pointer.x += (pointer.tx - pointer.x) * 0.14;
       pointer.y += (pointer.ty - pointer.y) * 0.14;
@@ -536,11 +548,11 @@ export function CokeFluidAndPosterLab({ flavor }: CokeFluidAndPosterLabProps) {
       gl.uniform1f(uDensity, st.density);
       gl.uniform3f(uAccent, acc[0], acc[1], acc[2]);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      raf = requestAnimationFrame(render);
     };
     raf = requestAnimationFrame(render);
 
     return () => {
+      stopVis();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('mousemove', onMove);
