@@ -1,0 +1,7 @@
+{
+  "frameCount": 120,
+  "ext": "jpg",
+  "pattern": "frame_%04d.jpg",
+  "durationSec": 10.000000,
+  "totalSizeKB": 10404
+}

@@ -6,9 +6,13 @@
 
 ## Quadruple Live Experiences Included
 
-### ★ `COCA·COLA // SCROLL CINEMA` (`/cinema` — 2026 AI Video → 120fps Scroll-Scrubbed Cinema) ✨ *Apple AirPods-Grade*
-- **Meta Muse 10s Cinema Film → FFmpeg 120-Frame Sequence → Sticky Canvas + Lenis + GSAP ScrollTrigger**: Every pixel of wheel scroll smoothly scrubs 120 memory-cached studio cinema frames forward or in reverse with sub-frame inertia damping, paired with 4 choreographed `Instrument Serif` editorial story beats and an `AUTO PLAY` reel toggle.
-- Includes reusable CLI extractor: [`skills/kinetic-motion-web/scripts/video_to_sequence.sh`](skills/kinetic-motion-web/scripts/video_to_sequence.sh).
+### ★ `4-IN-1 SCROLL-SCRUBBED AI CINEMA` (`/cinema` — 2026 Viral AI Video → 60fps Sequence Showcase) ✨ *Apple AirPods-Grade*
+- **4 Switchable Studio Reels in One Flagship Cinema**:
+  - `01 COLA` (`/cinema?reel=coke`): Ice-cold glass Coca-Cola bottle × amber liquid splash & freefalling ice
+  - `02 BURGER` (`/cinema?reel=burger`): Warm-cream Michelin double Wagyu cheeseburger explosion & molten cheddar melt
+  - `03 CHRONO` (`/cinema?reel=watch`): Brushed dark titanium & 18k rose gold Swiss tourbillon wristwatch floating exploded view
+  - `04 SCULPT` (`/cinema?reel=sculpture`): Gallery alabaster sculpture surreally blooming into silk ceramic waves & golden Fibonacci shells
+- **Zero-Jank 60fps Architecture**: Pre-decoded into GPU `ImageBitmap`s, zero React re-renders per scroll frame, adaptive dark/light editorial themes, `AUTO PLAY` recording mode, plus reusable CLI extractor [`skills/kinetic-motion-web/scripts/video_to_sequence.sh`](skills/kinetic-motion-web/scripts/video_to_sequence.sh).
 
 ### 0. `AURA // STUDIO` (`/aura` — Quiet Luxury Editorial Flagship · Edition 02)
 - **ACT 01 · MotionSites-Grade Cinematic Hero**: Full-bleed Meta Muse 2K alpine twilight photography + generous editorial negative space + delicate italic `Instrument Serif` + ultra-slim floating glass pill navigation + soft champagne mist splash cursor.
@@ -39,9 +43,13 @@
 
 ## Visual Previews
 
-| `SCROLL CINEMA` — Frame 003 / 120 (02%) | `SCROLL CINEMA` — Frame 042 / 120 (34%) |
+| `SCROLL CINEMA` — 01 Coca·Cola (02%) | `SCROLL CINEMA` — 02 Double Smash Burger |
 | :---: | :---: |
-| ![Scroll Cinema Opening](docs/previews/coke-cinema-01.jpg) | ![Scroll Cinema Push-In](docs/previews/coke-cinema-02.jpg) |
+| ![Scroll Cinema Cola](docs/previews/coke-cinema-01.jpg) | ![Scroll Cinema Burger](docs/previews/burger-cinema.jpg) |
+
+| `SCROLL CINEMA` — 03 Swiss Tourbillon Explode | `SCROLL CINEMA` — 04 Alabaster Sculpture Bloom |
+| :---: | :---: |
+| ![Scroll Cinema Watch](docs/previews/watch-cinema.jpg) | ![Scroll Cinema Sculpture](docs/previews/sculpture-cinema.jpg) |
 
 | `AURA EDITION 02` — Cinematic Alpine Hero | `AURA EDITION 02` — 3D Verlet Rope Lanyard |
 | :---: | :---: |

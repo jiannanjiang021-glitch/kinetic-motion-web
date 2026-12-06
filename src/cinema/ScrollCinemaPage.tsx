@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowDown, ArrowUp, Play, Pause, Film } from 'lucide-react';
 import type { ExperienceRoute } from '../App';
+import { CINEMA_REELS, REEL_ORDER, type CinemaReelId } from './reelsConfig';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,72 +13,25 @@ interface ScrollCinemaPageProps {
   onSwitchRoute: (r: ExperienceRoute) => void;
 }
 
-interface StoryBeat {
-  start: number;
-  end: number;
-  kicker: string;
-  title: string;
-  italic: string;
-  body: string;
-  align: 'left' | 'center' | 'right';
+function getInitialReel(): CinemaReelId {
+  if (typeof window === 'undefined') return 'coke';
+  const r = new URLSearchParams(window.location.search).get('reel');
+  if (r === 'burger' || r === 'watch' || r === 'sculpture' || r === 'coke') return r;
+  return 'coke';
 }
 
-const STORY_BEATS: StoryBeat[] = [
-  {
-    start: 0.0,
-    end: 0.21,
-    kicker: 'ACT 01 // 3.5°C ZERO GRAVITY',
-    title: 'Pure Cinema,',
-    italic: 'Controlled by Scroll.',
-    body: 'Every millimeter of your scroll wheel scrubs 120 studio-rendered cinema frames at silky 120fps.',
-    align: 'center',
-  },
-  {
-    start: 0.24,
-    end: 0.46,
-    kicker: 'ACT 02 // THERMAL FRACTURE',
-    title: 'Crystal Ice',
-    italic: 'In Freefall.',
-    body: 'Sub-zero refraction ice suspended mid-orbit around glistening dark amber glass.',
-    align: 'left',
-  },
-  {
-    start: 0.50,
-    end: 0.72,
-    kicker: 'ACT 03 // FLUID DYNAMICS',
-    title: 'Liquid Ribbons',
-    italic: 'Of Caramel.',
-    body: 'High-speed macro cinematography turned into a weightless interactive canvas experience.',
-    align: 'right',
-  },
-  {
-    start: 0.76,
-    end: 0.99,
-    kicker: 'ACT 04 // THE 2026 PIPELINE',
-    title: 'AI Cinema ×',
-    italic: 'Scroll Choreography.',
-    body: 'Generated via Meta Muse Video, extracted to image sequence via FFmpeg, driven by Lenis + GSAP.',
-    align: 'center',
-  },
-];
-
-function frameUrl(idx: number, ext: string): string {
-  return `/sequence/coke/frame_${String(idx + 1).padStart(4, '0')}.${ext}`;
-}
-
-function getBeatIndex(p: number): number {
-  for (let i = 0; i < STORY_BEATS.length; i++) {
-    if (p >= STORY_BEATS[i].start && p <= STORY_BEATS[i].end) return i;
-  }
-  return -1;
+function frameUrl(folder: string, idx: number, ext: string): string {
+  return `${folder}/frame_${String(idx + 1).padStart(4, '0')}.${ext}`;
 }
 
 export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
+  const [reelId, setReelId] = useState<CinemaReelId>(getInitialReel);
+  const reel = CINEMA_REELS[reelId];
+
   const scrollStageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
-  // Direct DOM refs so 60-120fps scrubbing triggers ZERO React re-renders!
   const topBarRef = useRef<HTMLDivElement | null>(null);
   const frameTextRef = useRef<HTMLDivElement | null>(null);
   const cacheTextRef = useRef<HTMLDivElement | null>(null);
@@ -92,9 +46,20 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
   const autoPlayRef = useRef(false);
   autoPlayRef.current = autoPlay;
 
+  const selectReel = (next: CinemaReelId) => {
+    if (next === reelId) return;
+    setAutoPlay(false);
+    setReady(false);
+    setLoadPct(0);
+    setBeatIdx(0);
+    window.history.replaceState({}, '', `/cinema?reel=${next}`);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    setReelId(next);
+  };
+
   useEffect(() => {
-    document.title = 'COCA·COLA // Scroll-Scrubbed AI Cinema';
-  }, []);
+    document.title = `${reel.brand} // Scroll-Scrubbed AI Cinema`;
+  }, [reel.brand]);
 
   useEffect(() => {
     let cancelled = false;
@@ -125,7 +90,6 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
 
     const resizeCanvas = () => {
       if (!canvas) return;
-      // Cap DPR at 1.25 to match 1152px source frames — slashes GPU fill rate by ~60% on Retina displays!
       const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
       canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
@@ -150,6 +114,13 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
     let st: ScrollTrigger | null = null;
     let raf = 0;
 
+    const getBeat = (p: number) => {
+      for (let i = 0; i < reel.beats.length; i++) {
+        if (p >= reel.beats[i].start && p <= reel.beats[i].end) return i;
+      }
+      return -1;
+    };
+
     const updateProgressDom = (p: number) => {
       const pct = Math.round(p * 100);
       if (topBarRef.current) topBarRef.current.style.width = `${pct}%`;
@@ -157,17 +128,19 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
       if (scrollPromptRef.current) {
         scrollPromptRef.current.style.opacity = p < 0.08 ? '1' : '0';
       }
-      const nextBeat = getBeatIndex(p);
+      const nextBeat = getBeat(p);
       if (nextBeat !== lastBeat) {
         lastBeat = nextBeat;
         setBeatIdx(nextBeat);
       }
     };
 
+    updateProgressDom(0);
+
     const initSequence = async () => {
       let ext = 'jpg';
       try {
-        const res = await fetch('/sequence/coke/manifest.json');
+        const res = await fetch(`${reel.folder}/manifest.json`);
         if (res.ok) {
           const data = await res.json();
           if (data.frameCount > 0) totalFrames = data.frameCount;
@@ -183,11 +156,11 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
       let loaded = 0;
       const canBitmap = typeof createImageBitmap === 'function';
 
-      // Controlled concurrent pre-decode into GPU-ready ImageBitmaps (zero main-thread decode jank while scrubbing!)
       const loadOne = async (i: number) => {
         try {
           if (canBitmap) {
-            const resp = await fetch(frameUrl(i, ext));
+            const resp = await fetch(frameUrl(reel.folder, i, ext));
+            if (!resp.ok) throw new Error('missing');
             const blob = await resp.blob();
             const bmp = await createImageBitmap(blob);
             if (cancelled) {
@@ -200,7 +173,7 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
             await new Promise<void>((resolve) => {
               const img = new Image();
               img.decoding = 'async';
-              img.src = frameUrl(i, ext);
+              img.src = frameUrl(reel.folder, i, ext);
               img.onload = () => {
                 if (!cancelled) {
                   bitmaps[i] = img;
@@ -212,23 +185,22 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
             });
           }
         } catch {
-          // Skip failed frame gracefully
+          // Skip failed frame
         }
         if (cancelled) return;
         loaded++;
         const pct = Math.min(100, Math.round((loaded / totalFrames) * 100));
-        if (loaded <= 22 || loaded % 6 === 0 || loaded === totalFrames) {
+        if (loaded <= 20 || loaded % 6 === 0 || loaded === totalFrames) {
           setLoadPct(pct);
           if (cacheTextRef.current) {
             cacheTextRef.current.textContent = `GPU BITMAP BUFFER · ${pct}% CACHED`;
           }
         }
-        if (loaded >= Math.min(18, totalFrames)) {
+        if (loaded >= Math.min(16, totalFrames)) {
           setReady(true);
         }
       };
 
-      // Load in clean waves of 10 so network + GPU upload never stalls UI
       (async () => {
         for (let i = 0; i < totalFrames; i += 10) {
           if (cancelled) break;
@@ -258,7 +230,7 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
       let lastDrawn = -1;
       const loop = () => {
         if (autoPlayRef.current && totalFrames > 1) {
-          targetFrameRef.current = (targetFrameRef.current + 0.35) % (totalFrames - 1);
+          targetFrameRef.current = (targetFrameRef.current + 0.36) % (totalFrames - 1);
           updateProgressDom(targetFrameRef.current / (totalFrames - 1));
         }
 
@@ -290,83 +262,142 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
         if (b && 'close' in b) b.close();
       }
     };
-  }, []);
+  }, [reel]);
 
-  const activeBeat = beatIdx >= 0 ? STORY_BEATS[beatIdx] : null;
+  const activeBeat = beatIdx >= 0 ? reel.beats[beatIdx] : null;
+  const isLight = reel.lightTheme;
 
   return (
-    <div className="relative min-h-screen bg-[#080506] text-[#faf8f4]">
+    <div
+      className="relative min-h-screen transition-colors duration-500"
+      style={{
+        backgroundColor: reel.bgHex,
+        color: isLight ? '#121110' : '#faf8f4',
+      }}
+    >
+      {/* Preloader */}
       <AnimatePresence>
         {!ready && (
           <motion.div
-            className="fixed inset-0 z-[100] bg-[#080506] flex flex-col items-center justify-center gap-5"
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-5"
+            style={{ backgroundColor: reel.bgHex }}
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.45 } }}
+            exit={{ opacity: 0, transition: { duration: 0.4 } }}
           >
-            <div className="font-mono-tech text-[11px] uppercase tracking-[0.28em] text-[#e61a27]">
-              PRE-DECODING GPU CINEMA FRAMES
+            <div
+              className="font-mono-tech text-[11px] uppercase tracking-[0.28em]"
+              style={{ color: reel.accentHex }}
+            >
+              LOADING {reel.brand} CINEMA REEL
             </div>
-            <div className="font-editorial italic text-6xl text-[#faf8f4] tabular-nums">
+            <div className="font-editorial italic text-6xl tabular-nums">
               {String(loadPct).padStart(2, '0')}%
             </div>
-            <div className="w-56 h-[2px] bg-white/10 overflow-hidden rounded-full">
+            <div
+              className={`w-56 h-[2px] overflow-hidden rounded-full ${
+                isLight ? 'bg-black/10' : 'bg-white/10'
+              }`}
+            >
               <div
-                className="h-full bg-[#e61a27] transition-[width] duration-100"
-                style={{ width: `${loadPct}%` }}
+                className="h-full transition-[width] duration-100"
+                style={{ width: `${loadPct}%`, backgroundColor: reel.accentHex }}
               />
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Top thin scroll-progress laser (DOM-updated at 0 React cost) */}
-      <div className="fixed top-0 inset-x-0 h-[2px] z-[70] bg-white/10 pointer-events-none">
+      {/* Top thin scroll-progress laser */}
+      <div
+        className={`fixed top-0 inset-x-0 h-[2.5px] z-[70] pointer-events-none ${
+          isLight ? 'bg-black/10' : 'bg-white/10'
+        }`}
+      >
         <div
           ref={topBarRef}
-          className="h-full bg-[#e61a27] shadow-[0_0_12px_#e61a27]"
-          style={{ width: '0%' }}
+          className="h-full"
+          style={{
+            width: '0%',
+            backgroundColor: reel.accentHex,
+            boxShadow: `0 0 12px ${reel.accentHex}`,
+          }}
         />
       </div>
 
-      {/* Lightweight opaque-tinted pill navbar (removed heavy backdrop-blur-2xl over full-screen canvas) */}
-      <header className="fixed top-5 inset-x-0 z-[60] px-5 md:px-10 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-[1160px] flex items-center justify-between px-4 py-2 rounded-full bg-[#0d0708]/88 border border-white/[0.14] shadow-2xl">
-          <div className="flex items-center gap-2.5 pl-1.5">
-            <Film className="w-4 h-4 text-[#e61a27]" />
-            <span className="font-editorial italic text-xl leading-none">Coca·Cola</span>
-            <span className="hidden sm:inline font-mono-tech text-[10px] tracking-[0.2em] text-white/45">
-              SCROLL CINEMA
-            </span>
+      {/* Top Multi-Reel Switcher Pill Navbar */}
+      <header className="fixed top-4 inset-x-0 z-[60] px-4 md:px-8 flex justify-center pointer-events-none">
+        <div
+          className={`pointer-events-auto w-full max-w-[1240px] flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-full border shadow-2xl ${
+            isLight
+              ? 'bg-[#f8f5ef]/92 border-black/12 text-[#121110]'
+              : 'bg-[#0d090a]/88 border-white/14 text-[#faf8f4]'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 pl-1">
+            <Film className="w-4 h-4" style={{ color: reel.accentHex }} />
+            <span className="font-editorial italic text-xl leading-none">{reel.brand}</span>
           </div>
 
-          <div className="flex items-center gap-2 font-mono-tech text-[10px] tracking-[0.16em] text-white/70">
+          {/* 4-Reel Instant Switcher */}
+          <nav className="flex items-center gap-1 p-1 rounded-full bg-black/[0.06] dark:bg-white/[0.06]">
+            {REEL_ORDER.map((id) => {
+              const item = CINEMA_REELS[id];
+              const active = id === reelId;
+              return (
+                <button
+                  key={id}
+                  onClick={() => selectReel(id)}
+                  className={`relative px-3 py-1.5 rounded-full font-mono-tech text-[10px] uppercase tracking-[0.14em] whitespace-nowrap transition-colors ${
+                    active
+                      ? 'text-white font-semibold'
+                      : isLight
+                        ? 'text-black/60 hover:text-black'
+                        : 'text-white/65 hover:text-white'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="cinema-reel-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-full"
+                      style={{ backgroundColor: item.accentHex }}
+                    />
+                  )}
+                  <span className="relative z-10">{item.shortLabel}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-1.5 font-mono-tech text-[10px] tracking-[0.14em]">
             <button
               onClick={() => setAutoPlay((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-colors ${
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-colors"
+              style={
                 autoPlay
-                  ? 'bg-[#e61a27] border-[#e61a27] text-white'
-                  : 'bg-white/[0.06] border-white/15 text-white/85 hover:bg-white/[0.12]'
-              }`}
+                  ? { backgroundColor: reel.accentHex, borderColor: reel.accentHex, color: '#fff' }
+                  : {
+                      borderColor: isLight ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.18)',
+                    }
+              }
             >
               {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-              <span>{autoPlay ? 'PAUSE REEL' : 'AUTO PLAY'}</span>
+              <span>{autoPlay ? 'PAUSE' : 'AUTO'}</span>
             </button>
 
             <button
               onClick={() => onSwitchRoute('aura')}
-              className="hidden sm:inline-flex px-3 py-1.5 rounded-full hover:bg-white/[0.08] text-white/70 hover:text-white transition-colors"
+              className={`hidden lg:inline-flex px-3 py-1.5 rounded-full transition-colors ${
+                isLight ? 'hover:bg-black/8 text-black/65' : 'hover:bg-white/10 text-white/70'
+              }`}
             >
               AURA 02
             </button>
             <button
-              onClick={() => onSwitchRoute('coke')}
-              className="hidden md:inline-flex px-3 py-1.5 rounded-full hover:bg-white/[0.08] text-white/70 hover:text-white transition-colors"
-            >
-              COKE 3D
-            </button>
-            <button
               onClick={() => onSwitchRoute('lab')}
-              className="px-3 py-1.5 rounded-full bg-[#faf8f4] text-[#080506] font-semibold hover:bg-[#e8c9a1] transition-colors"
+              className={`hidden lg:inline-flex px-3 py-1.5 rounded-full font-semibold transition-colors ${
+                isLight ? 'bg-[#121110] text-white' : 'bg-[#faf8f4] text-[#080506]'
+              }`}
             >
               LAB 01
             </button>
@@ -374,23 +405,30 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
         </div>
       </header>
 
+      {/* 500vh Scroll-Scrubbed Sticky Cinema Stage */}
       <div ref={scrollStageRef} className="relative h-[500vh] w-full">
-        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#080506]">
+        <div
+          className="sticky top-0 h-screen w-full overflow-hidden"
+          style={{ backgroundColor: reel.bgHex }}
+        >
           <canvas ref={canvasRef} className="w-full h-full block" />
 
+          {/* Adaptive Atmospheric Vignette (Light editorial vs Dark cinema) */}
           <div
             className="pointer-events-none absolute inset-0"
             style={{
-              background:
-                'linear-gradient(180deg, rgba(8,5,6,0.48) 0%, rgba(8,5,6,0.06) 28%, rgba(8,5,6,0.12) 72%, rgba(8,5,6,0.82) 100%)',
+              background: isLight
+                ? `linear-gradient(180deg, rgba(244,239,230,0.42) 0%, rgba(244,239,230,0.02) 25%, rgba(244,239,230,0.06) 75%, ${reel.bgHex} 100%)`
+                : `linear-gradient(180deg, rgba(8,5,6,0.48) 0%, rgba(8,5,6,0.05) 28%, rgba(8,5,6,0.12) 72%, ${reel.bgHex} 100%)`,
             }}
           />
 
+          {/* Timed Editorial Story Beats */}
           <div className="pointer-events-none absolute inset-0 flex items-center px-6 md:px-16">
             <AnimatePresence mode="wait">
               {activeBeat && (
                 <motion.div
-                  key={activeBeat.kicker}
+                  key={`${reel.id}-${activeBeat.kicker}`}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -16 }}
@@ -403,18 +441,41 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
                         : 'items-start text-left'
                   }`}
                 >
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/65 border border-white/15 font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#ff6b72] mb-5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#e61a27]" />
+                  <div
+                    className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full border font-mono-tech text-[10px] uppercase tracking-[0.22em] mb-5 ${
+                      isLight
+                        ? 'bg-[#faf7f2]/88 border-black/12 text-[#121110]'
+                        : 'bg-black/65 border-white/15 text-white/90'
+                    }`}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{ backgroundColor: reel.accentHex }}
+                    />
                     <span>{activeBeat.kicker}</span>
                   </div>
 
-                  <h1 className="font-editorial font-normal text-[clamp(3rem,8vw,7rem)] leading-[0.94] tracking-[-0.02em] text-[#faf8f4] drop-shadow-[0_14px_45px_rgba(0,0,0,0.75)]">
+                  <h1
+                    className={`font-editorial font-normal text-[clamp(3rem,8vw,7rem)] leading-[0.94] tracking-[-0.02em] ${
+                      isLight
+                        ? 'text-[#121110] drop-shadow-[0_6px_28px_rgba(255,255,255,0.85)]'
+                        : 'text-[#faf8f4] drop-shadow-[0_14px_45px_rgba(0,0,0,0.78)]'
+                    }`}
+                  >
                     {activeBeat.title}
                     <br />
-                    <span className="italic text-[#f5d0b5]">{activeBeat.italic}</span>
+                    <span className="italic" style={{ color: reel.italicHex }}>
+                      {activeBeat.italic}
+                    </span>
                   </h1>
 
-                  <p className="mt-5 max-w-md text-sm md:text-base text-white/75 leading-relaxed drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)]">
+                  <p
+                    className={`mt-5 max-w-md text-sm md:text-base leading-relaxed ${
+                      isLight
+                        ? 'text-black/75 bg-[#f4efe6]/70 px-4 py-2 rounded-2xl'
+                        : 'text-white/78 drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)]'
+                    }`}
+                  >
                     {activeBeat.body}
                   </p>
                 </motion.div>
@@ -422,12 +483,20 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
             </AnimatePresence>
           </div>
 
-          <div className="pointer-events-none absolute bottom-7 inset-x-6 md:inset-x-12 flex items-end justify-between font-mono-tech text-[11px] uppercase tracking-[0.2em] text-white/60">
+          {/* Bottom Cinema Timecode */}
+          <div
+            className={`pointer-events-none absolute bottom-7 inset-x-6 md:inset-x-12 flex items-end justify-between font-mono-tech text-[11px] uppercase tracking-[0.2em] ${
+              isLight ? 'text-black/65' : 'text-white/60'
+            }`}
+          >
             <div className="space-y-1">
-              <div ref={frameTextRef} className="text-white/90 tabular-nums">
+              <div
+                ref={frameTextRef}
+                className={`tabular-nums font-semibold ${isLight ? 'text-black' : 'text-white/90'}`}
+              >
                 FRAME 001 / 120
               </div>
-              <div ref={cacheTextRef} className="text-[10px] text-white/45">
+              <div ref={cacheTextRef} className="text-[10px] opacity-70">
                 GPU BITMAP BUFFER · 0% CACHED
               </div>
             </div>
@@ -435,12 +504,14 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
             <div className="flex flex-col items-end gap-1">
               <div
                 ref={scrollPromptRef}
-                className="flex items-center gap-2 text-white/80 transition-opacity duration-300"
+                className={`flex items-center gap-2 transition-opacity duration-300 ${
+                  isLight ? 'text-black/85' : 'text-white/80'
+                }`}
               >
-                <span>SCROLL TO SCRUB CINEMA</span>
-                <ArrowDown className="w-3.5 h-3.5 text-[#e61a27]" />
+                <span>SCROLL TO SCRUB {reel.brand}</span>
+                <ArrowDown className="w-3.5 h-3.5" style={{ color: reel.accentHex }} />
               </div>
-              <div ref={pctTextRef} className="text-right text-[10px] text-white/55 tabular-nums">
+              <div ref={pctTextRef} className="text-right text-[10px] opacity-75 tabular-nums">
                 PROGRESS 00%
               </div>
             </div>
@@ -448,35 +519,73 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
         </div>
       </div>
 
-      <section className="relative bg-[#080506] border-t border-white/10 py-28 px-6 md:px-12">
+      {/* Tailored Post-Cinema Editorial Spec / Menu Footer */}
+      <section
+        className={`relative border-t py-28 px-6 md:px-12 ${
+          isLight ? 'border-black/10' : 'border-white/10'
+        }`}
+        style={{ backgroundColor: reel.bgHex }}
+      >
         <div className="max-w-[1160px] mx-auto flex flex-col items-center text-center space-y-8">
-          <div className="font-mono-tech text-[11px] uppercase tracking-[0.26em] text-[#e61a27]">
-            THE 2026 SCROLL-SCRUBBED CINEMA PIPELINE
+          <div
+            className="font-mono-tech text-[11px] uppercase tracking-[0.26em]"
+            style={{ color: reel.accentHex }}
+          >
+            {reel.footerKicker}
           </div>
-          <h2 className="font-editorial text-4xl md:text-6xl text-[#faf8f4] leading-tight">
-            Cinema Fidelity. <span className="italic text-[#f5d0b5]">120fps Web Fluidity.</span>
+          <h2 className="font-editorial text-4xl md:text-6xl leading-tight">
+            {reel.footerTitle}{' '}
+            <span className="italic" style={{ color: reel.italicHex }}>
+              {reel.footerItalic}
+            </span>
           </h2>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full pt-4 text-left">
-            {[
-              { n: '01', t: 'Meta Muse Video', d: 'Generate a seamless 5–10s orbital product film from a 2K studio hero keyframe.' },
-              { n: '02', t: 'FFmpeg GPU Sequence', d: 'Extract 120 frames pre-decoded into GPU ImageBitmaps for zero-jank scrubbing.' },
-              { n: '03', t: 'Lenis + GSAP Canvas', d: 'Zero React re-renders per scroll frame with sub-frame inertia damping.' },
-            ].map((card) => (
-              <div key={card.n} className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
-                <div className="font-mono-tech text-xs text-[#e61a27]">{card.n}</div>
-                <div className="font-display text-lg font-semibold text-white">{card.t}</div>
-                <p className="text-xs text-white/60 leading-relaxed">{card.d}</p>
+            {reel.specs.map((card) => (
+              <div
+                key={card.code}
+                className={`p-6 rounded-2xl border space-y-2 ${
+                  isLight
+                    ? 'bg-white/80 border-black/10 shadow-sm'
+                    : 'bg-white/[0.03] border-white/10'
+                }`}
+              >
+                <div className="font-mono-tech text-xs font-semibold" style={{ color: reel.accentHex }}>
+                  {card.code}
+                </div>
+                <div className="font-display text-lg font-semibold">{card.title}</div>
+                <p className={`text-xs leading-relaxed ${isLight ? 'text-black/65' : 'text-white/60'}`}>
+                  {card.detail}
+                </p>
               </div>
             ))}
           </div>
 
-          <button
-            onClick={() => lenisRef.current?.scrollTo(0, { duration: 1.6 })}
-            className="mt-4 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#faf8f4] text-[#080506] text-xs font-medium hover:bg-[#e61a27] hover:text-white transition-colors"
-          >
-            <span>Rewind Sequence</span>
-            <ArrowUp className="w-3.5 h-3.5" />
-          </button>
+          {/* Quick next-reel switchers at bottom */}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+            <button
+              onClick={() => lenisRef.current?.scrollTo(0, { duration: 1.5 })}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-medium text-white transition-transform hover:scale-105"
+              style={{ backgroundColor: reel.accentHex }}
+            >
+              <span>Rewind {reel.brand}</span>
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
+
+            {REEL_ORDER.filter((id) => id !== reelId).map((otherId) => (
+              <button
+                key={otherId}
+                onClick={() => selectReel(otherId)}
+                className={`px-4 py-3 rounded-full text-xs font-mono-tech uppercase tracking-[0.14em] border transition-colors ${
+                  isLight
+                    ? 'border-black/15 hover:bg-black hover:text-white'
+                    : 'border-white/15 hover:bg-white hover:text-black'
+                }`}
+              >
+                Next: {CINEMA_REELS[otherId].brand} →
+              </button>
+            ))}
+          </div>
         </div>
       </section>
     </div>
