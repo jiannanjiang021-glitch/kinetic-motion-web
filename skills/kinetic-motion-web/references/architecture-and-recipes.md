@@ -93,3 +93,18 @@ Zero MP3/WAV asset bloat—synthesize subtle physical feedback directly via `Aud
 - **Beverage Can Pop + CO₂ Hiss**: `1400Hz → 220Hz` metallic click (`45ms`) + exponentially decaying bandpass-filtered white noise (`5200Hz → 2200Hz`, `700ms`).
 - **Ice Cube Clink**: Short pure sine ping `1850Hz → 2070Hz` (`80ms`).
 - **Pluckable String Resonance**: Sine `280Hz+` proportional to string deflection.
+
+---
+
+## 5. Commercial Delivery, Clean Demo Mode (`?demo=1`) & Mobile Fallbacks
+
+1. **Clean Demo Recording Mode (`?demo=1`)**:
+   - Check `new URLSearchParams(window.location.search).has('demo')` at app mount.
+   - When active: hide Director HUD / FPS debug widgets, suppress custom cursor tooltips on idle, and expose a smooth `AUTO PLAY` / `AUTO SCROLL` driver so external recorders (e.g. `cua_ffmpeg_capture.py` at `1280×720` / `1920×1080` exact 16:9) capture clean edge-to-edge cinema with zero browser clutter.
+2. **Mobile & Low-Power Graceful Degradation**:
+   - Detect `window.matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4`.
+   - On constrained/mobile devices: replace 9-pass FBO Navier-Stokes fluid and 30-mesh Three.js rigid-body physics with locally bundled 2K Muse photography + lightweight CSS/Framer Motion micro-interactions so phones stay cool at 60fps.
+   - **No heavy `backdrop-blur` over live animated Canvas/Video**: Use high-opacity solid glass fills (`rgba(10, 12, 18, 0.88–0.92)`) for floating pills/headers over live GPU canvases to eliminate frame-by-frame compositor blur resampling and recording shimmer.
+3. **B2B / Export Static Delivery Checklist (Track E)**:
+   - Include clean bilingual toggle (`EN / 中文`) with `"Songti SC", "Noto Serif SC", serif` for CJK headlines, structured product spec matrix, trust/certification strip, and zero-backend inquiry CTA (`Email` / `WhatsApp` / webhook).
+   - Verify `pnpm build` produces a relative-safe static `dist/` deployable in 1 click to Cloudflare Pages, Vercel, or client ZIP delivery.

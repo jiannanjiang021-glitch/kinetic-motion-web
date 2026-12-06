@@ -19,8 +19,9 @@ Use this skill whenever the user wants a **jaw-dropping, scroll-stopping, zero-t
 1. **Restrained High-Contrast Palette (Zero Cheap Gradients)**:
    - Dark obsidian ground (`#06070a` or product-tinted `#090506`) paired with **architectural warm paper white** (`#f3f2ee`) contrast flips between acts.
    - **Maximum ONE signature electric accent** (e.g., Klein Blue `#2b4bff`, Coca-Cola Red `#e61a27`, or Titanium Chrome `#e2e6ef`) used for spotlights, specular rims, and active states—never rainbow neon slop or generic purple-blue AI SaaS cards.
-2. **Editorial Typography Pairing**:
-   - Monumental geometric display (`Syne` or `Space Grotesk` at `clamp(3.6rem, 11vw, 10.5rem)`, tight tracking `-0.045em`) paired with **italic serif contrast** (`Instrument Serif`) and **micro technical telemetry** (`JetBrains Mono`, `10–11px`, uppercase, `0.2em` tracking).
+2. **Editorial Typography Pairing (English & Bilingual CJK)**:
+   - English monumental geometric display (`Syne` or `Space Grotesk` at `clamp(3.6rem, 11vw, 10.5rem)`, tight tracking `-0.045em`) paired with **italic serif contrast** (`Instrument Serif`) and **micro technical telemetry** (`JetBrains Mono`, `10–11px`, uppercase, `0.2em` tracking).
+   - **Chinese / Bilingual CJK Sites**: NEVER let Chinese headlines fall back to blunt system sans-serif! Pair high-fashion Chinese Serif (**`"Songti SC", "Noto Serif SC", "STSong", serif`**) with `Instrument Serif` italic accents and `JetBrains Mono` technical labels.
 3. **Every Pixel Responds at 60fps**:
    - No static hero banners. Every section must feature live GPU/canvas physics, pointer displacement, spring micro-interactions, or scroll-linked 3D choreography.
 4. **Zero Broken External Models/Images**:
@@ -48,6 +49,14 @@ When photorealistic CG (splashing beverages, exploding-and-assembling burgers, S
 2. **Extract Sequence + 5-Frame QA**: Run `scripts/video_to_sequence.sh <input.mp4> public/sequence/<reel> 120 1152 78` to output 120 lightweight frames + `manifest.json`, then visually verify a 5-frame strip (`0001 / 0030 / 0060 / 0090 / 0120`) before shipping.
 3. **60fps GPU-Bitmap Canvas Scrubbing**: Mount a `500vh` scroll container with a `sticky top-0 h-screen` `<canvas>` (`alpha: false`, DPR ≤ 1.25), pre-decode frames via `createImageBitmap()` with manifest cache-busting (`?v=totalSizeKB`), drive progress via direct DOM refs (**zero React re-renders per frame**), and support adaptive dark/light themes + `AUTO PLAY` reel switching. See [scroll-cinema-pipeline.md](./references/scroll-cinema-pipeline.md).
 
+### Track E — B2B / Export Commercial Client Flagship (`外贸 / 企业可交付官网模板`)
+When building a real client-ready commercial or cross-border export website (combining Awwwards-grade first impressions with actual lead conversion):
+- **ACT 01 (Hero)**: 1 centerpiece visual hook (Track C 2K Quiet Luxury hero or Track D Scroll-Scrubbed product cinema) + clear value proposition + primary inquiry CTA.
+- **ACT 02 (Product Lineup & Spec Matrix)**: Interactive 3D/glare product cards + structured model comparison table (dimensions, MOQ, certifications, lead time).
+- **ACT 03 (Factory Craft & Trust Strip)**: High-contrast editorial metrics strip (production capacity, ISO/CE/UL badges, export countries map/globe).
+- **ACT 04 (Bilingual & Inquiry Conversion)**: Instant `EN / 中文` language toggle + clean inquiry form (`Email` / `WhatsApp` / `Request Sample`) with zero backend required (`mailto:` or webhook/Formspree).
+- **ACT 05 (Zero-Server Handoff)**: `pnpm build` outputs a self-contained static `dist/` folder ready for instant free deployment on Cloudflare Pages / Vercel or direct ZIP handoff to the client.
+
 ---
 
 ## Step-by-Step Execution Workflow
@@ -71,7 +80,8 @@ Read [architecture-and-recipes.md](./references/architecture-and-recipes.md) bef
 - Sync `Lenis` (`duration: 1.25`, `smoothWheel: true`) with `gsap.ticker` and `ScrollTrigger.update()`.
 - On navbar `jumpTo(id)`, call `ScrollTrigger.refresh()` before `lenis.scrollTo(el, { duration: 1.15, force: true })`.
 - Add a global **Custom Cursor** (`data-cursor="LABEL"` smart difference ring + Ghost Fluid canvas trail + Click Spark burst) and **Procedural Web Audio SFX** (zero audio asset files needed).
-- Add a collapsible **Director HUD** (live FPS counter, palette/flavor switcher, SFX toggle, Ghost Trail toggle).
+- Add a collapsible **Director HUD** (live FPS counter, palette/flavor switcher, SFX toggle, Ghost Trail toggle), **AND support `?demo=1` Clean Recording Mode** (auto-hides HUD/debug controls, locks clean 16:9 safe framing, and enables smooth hands-free auto-play/auto-scroll for zero-stretch tutorial screen capture).
+- **Mobile & Anti-Flicker Guardrails**: Automatically degrade heavy 9-pass FBO / 30-body meshes to 2K imagery + crisp CSS micro-interactions on touch/mobile (`pointer: coarse`) devices, and **avoid heavy `backdrop-blur` over live full-screen canvases** (prevents GPU frame drops and headless Chromium recording shimmer). See [architecture-and-recipes.md](./references/architecture-and-recipes.md).
 
 ### Step 4: Implement 3D & GLSL Centerpieces
 Read [shader-and-3d-blueprints.md](./references/shader-and-3d-blueprints.md) for verified production shaders and Three.js patterns:
