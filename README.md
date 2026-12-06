@@ -4,9 +4,13 @@
 
 ---
 
-## Triple Live Experiences Included
+## Quadruple Live Experiences Included
 
-### 0. `AURA // STUDIO` (`/aura` — Quiet Luxury Editorial Flagship · Edition 02) ✨ *Recommended Highest Taste*
+### ★ `COCA·COLA // SCROLL CINEMA` (`/cinema` — 2026 AI Video → 120fps Scroll-Scrubbed Cinema) ✨ *Apple AirPods-Grade*
+- **Meta Muse 10s Cinema Film → FFmpeg 120-Frame Sequence → Sticky Canvas + Lenis + GSAP ScrollTrigger**: Every pixel of wheel scroll smoothly scrubs 120 memory-cached studio cinema frames forward or in reverse with sub-frame inertia damping, paired with 4 choreographed `Instrument Serif` editorial story beats and an `AUTO PLAY` reel toggle.
+- Includes reusable CLI extractor: [`skills/kinetic-motion-web/scripts/video_to_sequence.sh`](skills/kinetic-motion-web/scripts/video_to_sequence.sh).
+
+### 0. `AURA // STUDIO` (`/aura` — Quiet Luxury Editorial Flagship · Edition 02)
 - **ACT 01 · MotionSites-Grade Cinematic Hero**: Full-bleed Meta Muse 2K alpine twilight photography + generous editorial negative space + delicate italic `Instrument Serif` + ultra-slim floating glass pill navigation + soft champagne mist splash cursor.
 - **ACT 02 · React Bits-Grade 3D Physics Lanyard**: 12-node Verlet rope solver driving a woven 3D strap + brushed ceramic PBR VIP pass (`Aura Studio`) you can grab, whip across the viewport, and flip 360°.
 - **ACT 03 · Anime.js v4-Grade 1px Swiss Clockwork Dial**: 180 sub-pixel radial ticks, spring-damped escapement needle, spectral micro-arcs, and pointer crown resonance (`Chronograph` / `Harmonic` / `Orbital`).
@@ -34,6 +38,10 @@
 ---
 
 ## Visual Previews
+
+| `SCROLL CINEMA` — Frame 003 / 120 (02%) | `SCROLL CINEMA` — Frame 042 / 120 (34%) |
+| :---: | :---: |
+| ![Scroll Cinema Opening](docs/previews/coke-cinema-01.jpg) | ![Scroll Cinema Push-In](docs/previews/coke-cinema-02.jpg) |
 
 | `AURA EDITION 02` — Cinematic Alpine Hero | `AURA EDITION 02` — 3D Verlet Rope Lanyard |
 | :---: | :---: |
@@ -74,13 +82,14 @@ See [skills/kinetic-motion-web/SKILL.md](skills/kinetic-motion-web/SKILL.md) and
 
 ---
 
-## Run the Triple Showcase Locally
+## Run All 4 Showcases Locally
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
+- **Scroll-Scrubbed AI Cinema (2026 Pipeline)**: `http://localhost:5173/cinema`
 - **Quiet Luxury Flagship (Edition 02)**: `http://localhost:5173/aura`
 - **Creative Motion Lab (Edition 01)**: `http://localhost:5173/`
 - **Coca-Cola 3.5°C 3D Launch**: `http://localhost:5173/coca-cola`

@@ -13,7 +13,7 @@ import { soundEngine } from '../utils/sound';
 gsap.registerPlugin(ScrollTrigger);
 
 interface AuraExperienceProps {
-  onSwitchRoute: (target: 'lab' | 'coke' | 'aura') => void;
+  onSwitchRoute: (target: 'lab' | 'coke' | 'aura' | 'cinema') => void;
 }
 
 // Ultra-soft champagne mist splash cursor (React Bits Splash Cursor reimagined for quiet luxury)
@@ -206,6 +206,12 @@ export function AuraExperience({ onSwitchRoute }: AuraExperienceProps) {
               className="p-2 rounded-full text-white/65 hover:text-white hover:bg-white/[0.08] transition-colors"
             >
               {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              onClick={() => onSwitchRoute('cinema')}
+              className="hidden sm:inline-flex px-3 py-1.5 rounded-full text-[11px] font-mono-tech text-[#e8c9a1] hover:bg-white/[0.08] transition-colors whitespace-nowrap"
+            >
+              CINEMA
             </button>
             <button
               onClick={() => onSwitchRoute('lab')}

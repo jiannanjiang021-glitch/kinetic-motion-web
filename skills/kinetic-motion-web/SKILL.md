@@ -41,6 +41,12 @@ Choose **Track A (Creative 3D Motion Lab)**, **Track B (Luxury 3D Product Launch
 
 > **Taste Rule (Edition 02 Insight)**: When optimizing for **maximum perceived luxury ("looks expensive at first glance")**, prefer **Track C's visual restraint**—full-bleed atmospheric 2K photography, generous whitespace, delicate serif typography, and 1–2 extraordinary physical artifacts (3D Lanyard, 1px Clockwork Dial, 3D Globe)—over dense dark-mode sci-fi HUDs.
 
+### Track D — Scroll-Scrubbed AI Cinema (`Apple AirPods` / 2026 Viral Pipeline)
+When photorealistic CG (splashing beverages, melting/morphing portraits, product unboxing) beats real-time Three.js meshes:
+1. **Keyframe → Video**: Generate a crisp 2K studio keyframe via `muse_generate(kind="image")`, then animate a seamless 5–8s orbital camera move via `muse_generate(kind="video", reference_asset_id=...)`.
+2. **Extract WebP Sequence**: Run `scripts/video_to_sequence.sh <input.mp4> public/sequence/<name> 120 1440 80` to produce ~120 lightweight WebP frames (~3–6 MB total) + `manifest.json`.
+3. **120fps Canvas Scrubbing**: Mount a `520vh` scroll container with a `sticky top-0 h-screen` `<canvas>`, preload frames into memory, bind `GSAP ScrollTrigger` (`scrub: true`) + `Lenis` with sub-frame damping (`smooth += (target - smooth) * 0.16`), and trigger timed editorial `Instrument Serif` story beats at key progress intervals.
+
 ---
 
 ## Step-by-Step Execution Workflow

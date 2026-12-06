@@ -12,15 +12,17 @@ import { InteractiveSandbox } from './components/InteractiveSandbox';
 import { FinaleSection } from './components/FinaleSection';
 import { CokeExperience } from './coke/CokeExperience';
 import { AuraExperience } from './aura/AuraExperience';
+import { ScrollCinemaPage } from './cinema/ScrollCinemaPage';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export type ExperienceRoute = 'lab' | 'coke' | 'aura';
+export type ExperienceRoute = 'lab' | 'coke' | 'aura' | 'cinema';
 
 function getInitialRoute(): ExperienceRoute {
   if (typeof window === 'undefined') return 'lab';
   const p = window.location.pathname.toLowerCase();
   const q = new URLSearchParams(window.location.search).get('demo');
+  if (p.includes('cinema') || p.includes('sequence') || q === 'cinema') return 'cinema';
   if (p.includes('aura') || p.includes('edition2') || q === 'aura') return 'aura';
   if (p.includes('coca-cola') || p.includes('coke') || q === 'coke') return 'coke';
   return 'lab';
@@ -112,10 +114,21 @@ export function App() {
   const switchRoute = (next: ExperienceRoute) => {
     ScrollTrigger.getAll().forEach((st) => st.kill());
     window.scrollTo(0, 0);
-    const targetUrl = next === 'aura' ? '/aura' : next === 'coke' ? '/coca-cola' : '/';
+    const targetUrl =
+      next === 'cinema'
+        ? '/cinema'
+        : next === 'aura'
+          ? '/aura'
+          : next === 'coke'
+            ? '/coca-cola'
+            : '/';
     window.history.pushState({}, '', targetUrl);
     setRoute(next);
   };
+
+  if (route === 'cinema') {
+    return <ScrollCinemaPage onSwitchRoute={switchRoute} />;
+  }
 
   if (route === 'aura') {
     return <AuraExperience onSwitchRoute={switchRoute} />;
