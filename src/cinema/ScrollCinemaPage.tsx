@@ -20,8 +20,8 @@ function getInitialReel(): CinemaReelId {
   return 'coke';
 }
 
-function frameUrl(folder: string, idx: number, ext: string): string {
-  return `${folder}/frame_${String(idx + 1).padStart(4, '0')}.${ext}`;
+function frameUrl(folder: string, idx: number, ext: string, ver: string): string {
+  return `${folder}/frame_${String(idx + 1).padStart(4, '0')}.${ext}?v=${ver}`;
 }
 
 export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
@@ -139,12 +139,14 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
 
     const initSequence = async () => {
       let ext = 'jpg';
+      let ver = '1';
       try {
-        const res = await fetch(`${reel.folder}/manifest.json`);
+        const res = await fetch(`${reel.folder}/manifest.json`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (data.frameCount > 0) totalFrames = data.frameCount;
           if (data.ext) ext = data.ext;
+          if (data.totalSizeKB) ver = String(data.totalSizeKB);
         }
       } catch {
         // Fallback 120 jpg
@@ -159,7 +161,7 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
       const loadOne = async (i: number) => {
         try {
           if (canBitmap) {
-            const resp = await fetch(frameUrl(reel.folder, i, ext));
+            const resp = await fetch(frameUrl(reel.folder, i, ext, ver));
             if (!resp.ok) throw new Error('missing');
             const blob = await resp.blob();
             const bmp = await createImageBitmap(blob);
@@ -173,7 +175,7 @@ export function ScrollCinemaPage({ onSwitchRoute }: ScrollCinemaPageProps) {
             await new Promise<void>((resolve) => {
               const img = new Image();
               img.decoding = 'async';
-              img.src = frameUrl(reel.folder, i, ext);
+              img.src = frameUrl(reel.folder, i, ext, ver);
               img.onload = () => {
                 if (!cancelled) {
                   bitmaps[i] = img;
