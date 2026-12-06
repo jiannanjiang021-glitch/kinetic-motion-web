@@ -1,12 +1,13 @@
 ---
 name: kinetic-motion-web
 description: >-
-  Design and build Awwwards / Lusion / Apple-grade ultra-kinetic 3D & WebGL2 showcase websites
-  (creative studios, AI Vibecoding demos, or luxury 3D product landing pages like Coca-Cola 3.5°C).
-  Combines Three.js PBR physics & exploded views, true 9-pass GPU Navier-Stokes fluid FBO solvers,
-  WebGL2 GLSL optical shaders (Halftone/ASCII pixel matrix over Meta Muse 2K imagery, fluted glass
-  RGB dispersion, liquid chrome), Lenis smooth scroll + GSAP ScrollTrigger choreography, Framer Motion
-  spring micro-interactions, and procedural Web Audio tactile SFX.
+  Design and build Awwwards / Lusion / Apple-grade ultra-kinetic 3D, WebGL2 & Scroll-Scrubbed AI Cinema
+  showcase websites (creative labs, Quiet Luxury flagships, luxury 3D product launches like Coca-Cola 3.5°C,
+  and 60fps AI-video-to-image-sequence scroll websites for beverages, gourmet food, watches, and art).
+  Combines Three.js PBR physics & exploded views, 12-node Verlet 3D lanyards, 1px Swiss clockwork dials,
+  3D interactive globes, true 9-pass GPU Navier-Stokes fluid FBO solvers, WebGL2 GLSL optical shaders,
+  Meta Muse 2K/video + FFmpeg GPU-bitmap scroll sequences, Lenis + GSAP ScrollTrigger, Framer Motion,
+  and procedural Web Audio SFX.
 ---
 
 # Kinetic Motion Web — Awwwards / Lusion / Apple-Grade 3D & Shader Website Skill
@@ -42,10 +43,10 @@ Choose **Track A (Creative 3D Motion Lab)**, **Track B (Luxury 3D Product Launch
 > **Taste Rule (Edition 02 Insight)**: When optimizing for **maximum perceived luxury ("looks expensive at first glance")**, prefer **Track C's visual restraint**—full-bleed atmospheric 2K photography, generous whitespace, delicate serif typography, and 1–2 extraordinary physical artifacts (3D Lanyard, 1px Clockwork Dial, 3D Globe)—over dense dark-mode sci-fi HUDs.
 
 ### Track D — Scroll-Scrubbed AI Cinema (`Apple AirPods` / 2026 Viral Pipeline)
-When photorealistic CG (splashing beverages, melting/morphing portraits, product unboxing) beats real-time Three.js meshes:
-1. **Keyframe → Video**: Generate a crisp 2K studio keyframe via `muse_generate(kind="image")`, then animate a seamless 5–8s orbital camera move via `muse_generate(kind="video", reference_asset_id=...)`.
-2. **Extract WebP Sequence**: Run `scripts/video_to_sequence.sh <input.mp4> public/sequence/<name> 120 1440 80` to produce ~120 lightweight WebP frames (~3–6 MB total) + `manifest.json`.
-3. **120fps Canvas Scrubbing**: Mount a `520vh` scroll container with a `sticky top-0 h-screen` `<canvas>`, preload frames into memory, bind `GSAP ScrollTrigger` (`scrub: true`) + `Lenis` with sub-frame damping (`smooth += (target - smooth) * 0.16`), and trigger timed editorial `Instrument Serif` story beats at key progress intervals.
+When photorealistic CG (splashing beverages, exploding-and-assembling burgers, Swiss watch movement disassemblies, surreal blooming sculptures) beats real-time Three.js meshes:
+1. **Keyframe → Video (With Explicit Final State)**: Generate a crisp 2K studio keyframe via `muse_generate(kind="image")`, then animate a seamless 10s shot via `muse_generate(kind="video", reference_asset_id=...)`. **Always specify the exact final settled state** (e.g., all burger layers cleanly assembled on a plate with zero floating pieces in the final 3 seconds).
+2. **Extract Sequence + 5-Frame QA**: Run `scripts/video_to_sequence.sh <input.mp4> public/sequence/<reel> 120 1152 78` to output 120 lightweight frames + `manifest.json`, then visually verify a 5-frame strip (`0001 / 0030 / 0060 / 0090 / 0120`) before shipping.
+3. **60fps GPU-Bitmap Canvas Scrubbing**: Mount a `500vh` scroll container with a `sticky top-0 h-screen` `<canvas>` (`alpha: false`, DPR ≤ 1.25), pre-decode frames via `createImageBitmap()` with manifest cache-busting (`?v=totalSizeKB`), drive progress via direct DOM refs (**zero React re-renders per frame**), and support adaptive dark/light themes + `AUTO PLAY` reel switching. See [scroll-cinema-pipeline.md](./references/scroll-cinema-pipeline.md).
 
 ---
 
@@ -87,6 +88,8 @@ Read [shader-and-3d-blueprints.md](./references/shader-and-3d-blueprints.md) for
 ---
 
 ## Reference Library
-- [Architecture, Pitfalls & Recipes](./references/architecture-and-recipes.md)
+- [Architecture, 60fps Anti-Jank Rules & Recipes](./references/architecture-and-recipes.md)
 - [3D & GLSL Shader Blueprints](./references/shader-and-3d-blueprints.md)
+- [Scroll-Scrubbed AI Cinema Pipeline & Prompt Library](./references/scroll-cinema-pipeline.md)
 - [Curated Inspiration Sites & Open-Source Repos](./references/inspiration-directory.md)
+- [Sequence Extractor Script](./scripts/video_to_sequence.sh)
