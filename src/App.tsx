@@ -11,20 +11,22 @@ import { HorizontalGallery } from './components/HorizontalGallery';
 import { InteractiveSandbox } from './components/InteractiveSandbox';
 import { FinaleSection } from './components/FinaleSection';
 import { CokeExperience } from './coke/CokeExperience';
+import { AuraExperience } from './aura/AuraExperience';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type ExperienceRoute = 'lab' | 'coke';
+export type ExperienceRoute = 'lab' | 'coke' | 'aura';
 
 function getInitialRoute(): ExperienceRoute {
   if (typeof window === 'undefined') return 'lab';
   const p = window.location.pathname.toLowerCase();
   const q = new URLSearchParams(window.location.search).get('demo');
+  if (p.includes('aura') || p.includes('edition2') || q === 'aura') return 'aura';
   if (p.includes('coca-cola') || p.includes('coke') || q === 'coke') return 'coke';
   return 'lab';
 }
 
-function KineticLabExperience({ onSwitchToCoke }: { onSwitchToCoke: () => void }) {
+function KineticLabExperience({ onSwitchRoute }: { onSwitchRoute: (r: ExperienceRoute) => void }) {
   const [theme, setTheme] = useState<ThemePreset>('obsidian');
   const [ghostTrail, setGhostTrail] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -83,7 +85,8 @@ function KineticLabExperience({ onSwitchToCoke }: { onSwitchToCoke: () => void }
         setGhostTrail={setGhostTrail}
         scrollProgress={scrollProgress}
         onJumpTo={jumpTo}
-        onSwitchToCoke={onSwitchToCoke}
+        onSwitchToCoke={() => onSwitchRoute('coke')}
+        onSwitchToAura={() => onSwitchRoute('aura')}
       />
 
       <main>
@@ -109,16 +112,20 @@ export function App() {
   const switchRoute = (next: ExperienceRoute) => {
     ScrollTrigger.getAll().forEach((st) => st.kill());
     window.scrollTo(0, 0);
-    const targetUrl = next === 'coke' ? '/coca-cola' : '/';
+    const targetUrl = next === 'aura' ? '/aura' : next === 'coke' ? '/coca-cola' : '/';
     window.history.pushState({}, '', targetUrl);
     setRoute(next);
   };
 
-  if (route === 'coke') {
-    return <CokeExperience onSwitchToLab={() => switchRoute('lab')} />;
+  if (route === 'aura') {
+    return <AuraExperience onSwitchRoute={switchRoute} />;
   }
 
-  return <KineticLabExperience onSwitchToCoke={() => switchRoute('coke')} />;
+  if (route === 'coke') {
+    return <CokeExperience onSwitchToLab={() => switchRoute('aura')} />;
+  }
+
+  return <KineticLabExperience onSwitchRoute={switchRoute} />;
 }
 
 export default App;

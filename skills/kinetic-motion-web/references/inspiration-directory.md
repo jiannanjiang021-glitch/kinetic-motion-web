@@ -9,11 +9,14 @@ Synthesized from leading AI Vibecoding design workflows (deconstruct **Structure
 - **21st.dev** (`21st.dev`) — 12,000+ Design Engineer React/Tailwind components with copyable code & prompts.
 - **Design Spells** (`designspells.com`) — Micro-interaction craft and playful tactile details.
 - **Savee** (`savee.it`) & **Godly** (`godly.website`) — Art direction moodboards, color restraint, and bleeding-edge live showcase feeds.
+- **Uiverse** (`uiverse.io`) — 4,000+ open-source CSS/Tailwind tactile micro-UI elements (print-grade 3D tickets, toggles, buttons, loaders).
+- **Aceternity UI** (`ui.aceternity.com`) — Silicon Valley flagship React + Tailwind + Framer Motion components (3D Globe with city avatars, Spotlight, Tracing Beam, 3D Cards).
 
 ## 2. High-Star Open-Source GitHub Repositories
 | Repository | Stars | Role in Stack |
 | :--- | :---: | :--- |
-| `DavidHDev/react-bits` | 53.6K+ | 221+ animated React components (Ghost Cursor, Pixel Transition, Glare Hover, Magnet, Click Spark) |
+| `juliangarnier/anime` (Anime.js v4) | 71.5K+ | Horological 1px precision vector animations, spring draggable physics, SVG morph & timeline orchestration |
+| `DavidHDev/react-bits` | 53.6K+ | 221+ animated React components (3D Lanyard, Splash Cursor, Ghost Cursor, Pixel Transition, Glare Hover, Magnet) |
 | `pmndrs/react-three-fiber` & `drei` | 34.2K / 10.2K | React Three.js ecosystem & helpers |
 | `magicuidesign/magicui` | 24.0K+ | Design Engineer UI primitives & animated cards |
 | `darkroomengineering/lenis` | 17.7K+ | Industry-standard inertia smooth scroll engine |

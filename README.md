@@ -1,10 +1,17 @@
-# KINETIC // ATELIER × COCA·COLA 3.5°C — Realtime 3D & WebGL2 Motion Skill + Dual Showcase
+# KINETIC // ATELIER × COCA·COLA 3.5°C × AURA EDITION 02 — Realtime 3D & WebGL2 Motion Skill + Triple Showcase
 
-> An Agent Skill (`skills/kinetic-motion-web`) + two production-verified, 60fps Awwwards / Lusion / Apple-grade interactive web showcases built with **Three.js, WebGL2 GLSL 300 ES, Lenis, GSAP ScrollTrigger, Framer Motion, Web Audio API & Meta Muse 2K imagery**.
+> An Agent Skill (`skills/kinetic-motion-web`) + **three** production-verified, 60fps Awwwards / Lusion / Apple / MotionSites-grade interactive web showcases built with **Three.js, WebGL2 GLSL 300 ES, Verlet 3D Physics, Lenis, GSAP ScrollTrigger, Framer Motion, Web Audio API & Meta Muse 2K imagery**.
 
 ---
 
-## Dual Live Experiences Included
+## Triple Live Experiences Included
+
+### 0. `AURA // STUDIO` (`/aura` — Quiet Luxury Editorial Flagship · Edition 02) ✨ *Recommended Highest Taste*
+- **ACT 01 · MotionSites-Grade Cinematic Hero**: Full-bleed Meta Muse 2K alpine twilight photography + generous editorial negative space + delicate italic `Instrument Serif` + ultra-slim floating glass pill navigation + soft champagne mist splash cursor.
+- **ACT 02 · React Bits-Grade 3D Physics Lanyard**: 12-node Verlet rope solver driving a woven 3D strap + brushed ceramic PBR VIP pass (`Aura Studio`) you can grab, whip across the viewport, and flip 360°.
+- **ACT 03 · Anime.js v4-Grade 1px Swiss Clockwork Dial**: 180 sub-pixel radial ticks, spring-damped escapement needle, spectral micro-arcs, and pointer crown resonance (`Chronograph` / `Harmonic` / `Orbital`).
+- **ACT 04 · Aceternity / Stripe-Grade 3D Interactive Globe**: 3,400 continent coordinates, Fresnel atmospheric rim, glowing 3D Bezier flight arcs, and live 3D-projected floating city avatar tooltips.
+- **ACT 05 · Uiverse-Grade Print-Craft 3D Tickets**: Die-cut notched VIP tickets with specular foil sweeps, vector barcodes, and damped spring perspective.
 
 ### 1. `KINETIC // ATELIER` (`/` — Creative 3D & GLSL Motion Lab)
 - **ACT 01 · 3D Morphing Rigid-Body Stage**: 30 PBR clearcoat sculptures (`RoomEnvironment` studio reflections) + 1,400 spatial stardust particles + live physics morphing between **`CLUSTER`**, **`ORBIT RING`**, and **`DNA HELIX`** + click gravity detonation.
@@ -27,6 +34,14 @@
 ---
 
 ## Visual Previews
+
+| `AURA EDITION 02` — Cinematic Alpine Hero | `AURA EDITION 02` — 3D Verlet Rope Lanyard |
+| :---: | :---: |
+| ![Aura Cinematic Hero](docs/previews/aura-hero.jpg) | ![Aura 3D Physics Lanyard](docs/previews/aura-lanyard.jpg) |
+
+| `AURA EDITION 02` — 3D Interactive Globe | `AURA EDITION 02` — Print-Craft 3D Tickets |
+| :---: | :---: |
+| ![Aura 3D Globe](docs/previews/aura-globe.jpg) | ![Aura 3D Tickets](docs/previews/aura-tickets.jpg) |
 
 | `KINETIC // ATELIER` — 3D Orbit Ring | `NAVIER–STOKES` — 9-Pass GPU Fluid |
 | :---: | :---: |
@@ -59,12 +74,13 @@ See [skills/kinetic-motion-web/SKILL.md](skills/kinetic-motion-web/SKILL.md) and
 
 ---
 
-## Run the Dual Showcase Locally
+## Run the Triple Showcase Locally
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-- Creative Motion Lab: `http://localhost:5173/`
-- Coca-Cola 3.5°C 3D Launch: `http://localhost:5173/coca-cola`
+- **Quiet Luxury Flagship (Edition 02)**: `http://localhost:5173/aura`
+- **Creative Motion Lab (Edition 01)**: `http://localhost:5173/`
+- **Coca-Cola 3.5°C 3D Launch**: `http://localhost:5173/coca-cola`

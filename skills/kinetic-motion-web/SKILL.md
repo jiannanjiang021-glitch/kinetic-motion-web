@@ -29,16 +29,17 @@ Use this skill whenever the user wants a **jaw-dropping, scroll-stopping, zero-t
 
 ## Standard 5-Act Cinematic Blueprint
 
-Choose **Track A (Creative 3D Motion Lab)** or **Track B (Luxury 3D Product Launch)** and map each act cleanly:
+Choose **Track A (Creative 3D Motion Lab)**, **Track B (Luxury 3D Product Launch)**, or **Track C (Quiet Luxury Editorial Flagship — Highest Perceived Taste)** and map each act cleanly:
 
-| Act | Track A — Creative Motion Lab (`KINETIC // ATELIER`) | Track B — 3D Product Launch (`COCA·COLA 3.5°C`) | Core Tech |
+| Act | Track A — Creative Lab (`KINETIC`) | Track B — 3D Product (`COCA·COLA`) | Track C — Quiet Luxury Flagship (`AURA // EDITION 02`) |
 | :--- | :--- | :--- | :--- |
-| **ACT 00** | 0.8s 4-column shutter preloader (`00 → 100`) | Chilled 3.5°C pop-can shutter preloader with Web Audio hiss | Framer Motion + Web Audio |
-| **ACT 01 (Hero)** | 30 PBR rigid bodies + 3 live morph formations (`CLUSTER` / `ORBIT RING` / `HELIX`) + 1,400 stardust + click detonation | Precision-lathed 3D product (330ml can w/ 1,650 condensation droplets) + 14 translucent ice cubes (`transmission + IOR 1.31`) + 900 bubbles + 360° instant flavor swap | Three.js + `RoomEnvironment` + GSAP Split |
-| **ACT 02** | **4-in-1 GPU Engine**: 9-pass Navier-Stokes FBO Fluid · Muse 2K Sculpture Halftone Matrix · Fluted Glass RGB · Liquid Chrome + live Uniform sliders | **Apple-Style 3D Exploded View**: GSAP ScrollTrigger pinned disassembly (pull-tab, lid, semi-translucent shell, glowing core, ice halo) + manual scrub slider + 4 callouts | WebGL2 FBO / GLSL 300 ES / GSAP Pin |
-| **ACT 03** | **High-Contrast White Horizontal Cinema**: `#f3f2ee` pinned horizontal gallery + Velocity Skew + live generative Canvas exhibits + Glare Hover + Pixel Grid | **Caramel Carbonation Fluid Chamber**: interactive liquid currents + specular rising bubbles + `FIZZ BURST` button | GSAP `quickTo` Skew + Canvas 2D/WebGL |
-| **ACT 04** | **Tactile Micro-Lab Bento**: 48-Vector Magnetic Needles · 3D GLSL Simplex Liquid Metablob · 3D Holographic Foil Card · Pluckable Elastic String · `layoutId` Morph · Cipher Decrypt | **Muse 2K Optical Poster Lab**: 2K commercial photography fed into live WebGL2 Fluted Ice Glass, Pop-Art Halftone Dot Matrix, and Liquid Ripple shaders | Three.js ShaderMaterial + Framer Motion |
-| **ACT 05 (Finale)** | **Hold-to-Charge Singularity**: hold magnetic orb → 260 stars spiral collapse into black hole → release for double shockwave supernova | **Hold-to-Shake 90 PSI Finale**: hold bottle-cap orb → shake jitter + rising pressure SFX → release for `"POP!!"` foam & droplet eruption | Canvas Physics + Web Audio Synth |
+| **ACT 01 (Hero)** | 30 PBR rigid bodies + 3 morph formations (`CLUSTER`/`RING`/`HELIX`) + 1,400 stardust | Precision-lathed 330ml can (1,650 condensation droplets) + 14 refracting ice cubes + 360° flavor swap | **MotionSites-grade full-bleed 2K cinematic photography** + generous negative space + delicate italic `Instrument Serif` + ultra-slim floating glass pill nav + soft champagne mist splash cursor |
+| **ACT 02** | **4-in-1 GPU Engine**: 9-pass Navier-Stokes FBO Fluid · Muse 2K Sculpture Halftone · Fluted Glass · Liquid Chrome | **Apple-Style 3D Exploded View**: GSAP pinned disassembly + manual scrub slider + 4 callouts | **React Bits-grade 3D Physics Lanyard**: 12-node Verlet rope solver + PBR brushed ceramic VIP pass you can directly grab, drag, throw, and flip 360° |
+| **ACT 03** | **High-Contrast White Horizontal Cinema**: `#f3f2ee` pinned gallery + Velocity Skew + Glare Hover | **Caramel Carbonation Fluid Chamber**: interactive currents + rising bubbles + `FIZZ BURST` | **Anime.js v4-grade 1px Swiss Clockwork Dial**: 180 sub-pixel ticks, spring-damped escapement, spectral micro-arcs, and pointer crown resonance (`Chronograph` / `Harmonic` / `Orbital`) |
+| **ACT 04** | **Tactile Micro-Lab Bento**: 48 Magnetic Needles · 3D Simplex Metablob · Holographic Card · Elastic String | **Muse 2K Optical Poster Lab**: Fluted Ice Glass, Pop-Art Halftone Matrix, Liquid Ripple | **Aceternity / Stripe-grade 3D Interactive Globe**: 3,400 continent dots, Fresnel atmosphere, 3D Bezier flight arcs, and live 3D-projected floating city avatar tooltips |
+| **ACT 05 (Finale)** | **Hold-to-Charge Singularity**: 260 stars spiral collapse → double shockwave supernova | **Hold-to-Shake 90 PSI Finale**: vibrating bottle-cap orb → cork pop SFX + foam fountain | **Uiverse-grade Print-Craft 3D Tickets** (die-cut notches, specular foil sweep, vector barcodes) + serene `"Less Noise. More Craft."` luxury footer |
+
+> **Taste Rule (Edition 02 Insight)**: When optimizing for **maximum perceived luxury ("looks expensive at first glance")**, prefer **Track C's visual restraint**—full-bleed atmospheric 2K photography, generous whitespace, delicate serif typography, and 1–2 extraordinary physical artifacts (3D Lanyard, 1px Clockwork Dial, 3D Globe)—over dense dark-mode sci-fi HUDs.
 
 ---
 

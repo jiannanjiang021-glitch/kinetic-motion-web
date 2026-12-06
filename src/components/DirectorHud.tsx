@@ -12,6 +12,7 @@ interface DirectorHudProps {
   scrollProgress: number;
   onJumpTo: (id: string) => void;
   onSwitchToCoke?: () => void;
+  onSwitchToAura?: () => void;
 }
 
 const PRESETS: { id: ThemePreset; label: string; dot: string }[] = [
@@ -28,6 +29,7 @@ export function DirectorHud({
   scrollProgress,
   onJumpTo,
   onSwitchToCoke,
+  onSwitchToAura,
 }: DirectorHudProps) {
   const [fps, setFps] = useState(60);
   const [soundOn, setSoundOn] = useState(false);
@@ -203,6 +205,19 @@ export function DirectorHud({
             <span>JUMP TO FINALE</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
+
+          {onSwitchToAura && (
+            <button
+              onClick={() => {
+                setHudOpen(false);
+                onSwitchToAura();
+              }}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#e8c9a1] text-[#0a0a0c] font-mono-tech text-[11px] font-semibold uppercase tracking-[0.14em] hover:brightness-105 transition-all"
+            >
+              <span>OPEN AURA EDITION 02</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+          )}
 
           {onSwitchToCoke && (
             <button
