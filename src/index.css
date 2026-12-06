@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --accent-primary: #2b4bff;
+    --accent-glow: rgba(43, 75, 255, 0.45);
+    --surface-dark: #06070a;
+    --surface-elevated: #0e1017;
+    --surface-paper: #f3f2ee;
+    --ink-light: #f3f2ee;
+    --ink-dark: #090a0f;
+  }
+
+  [data-theme="chrome"] {
+    --accent-primary: #d4d8e2;
+    --accent-glow: rgba(212, 216, 226, 0.35);
+  }
+
+  [data-theme="acid"] {
+    --accent-primary: #c8ff2e;
+    --accent-glow: rgba(200, 255, 46, 0.4);
+  }
+
+  html {
+    background-color: var(--surface-dark);
+    color: var(--ink-light);
+    font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: auto;
+  }
+
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+  }
+}
+
+.font-display {
+  font-family: "Syne", "Space Grotesk", sans-serif;
+}
+
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Subtle architectural film grain */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.hairline {
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+.hairline-dark {
+  border-color: rgba(9, 10, 15, 0.14);
+}
+
+/* Smooth glass card */
+.glass-panel {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@keyframes marquee-scroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite reverse;
+}
+
+/* Custom range slider for shader studio */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.12);
+  height: 2px;
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid var(--accent-primary);
+  box-shadow: 0 0 14px var(--accent-glow);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}

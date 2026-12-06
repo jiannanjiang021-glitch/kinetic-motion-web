@@ -1,0 +1,24 @@
+# Curated Inspiration Sites & Open-Source Motion Libraries
+
+Synthesized from leading AI Vibecoding design workflows (deconstruct **Structure + Palette + Components + Interaction** before generating).
+
+## 1. Visual & Interaction Inspiration Platforms
+- **MotionSites** (`motionsites.ai`) — Curated 3D & animated hero sections with AI build prompts.
+- **Unicorn Studio** (`unicorn.studio/templates`) — WebGL interactive shader scenes (Halftone/Dither sculptures, glass distortion, fluid trails).
+- **Lusion** (`lusion.co`) — Gold standard for 3D rigid-body physics, restrained Swiss typography, and black/white scroll contrast.
+- **21st.dev** (`21st.dev`) — 12,000+ Design Engineer React/Tailwind components with copyable code & prompts.
+- **Design Spells** (`designspells.com`) — Micro-interaction craft and playful tactile details.
+- **Savee** (`savee.it`) & **Godly** (`godly.website`) — Art direction moodboards, color restraint, and bleeding-edge live showcase feeds.
+
+## 2. High-Star Open-Source GitHub Repositories
+| Repository | Stars | Role in Stack |
+| :--- | :---: | :--- |
+| `DavidHDev/react-bits` | 53.6K+ | 221+ animated React components (Ghost Cursor, Pixel Transition, Glare Hover, Magnet, Click Spark) |
+| `pmndrs/react-three-fiber` & `drei` | 34.2K / 10.2K | React Three.js ecosystem & helpers |
+| `magicuidesign/magicui` | 24.0K+ | Design Engineer UI primitives & animated cards |
+| `darkroomengineering/lenis` | 17.7K+ | Industry-standard inertia smooth scroll engine |
+| `PavelDoGreat/WebGL-Fluid-Simulation` | 17.0K+ | Real-time GPU Navier-Stokes fluid reference |
+| `ibelick/motion-primitives` | 7.1K+ | Restrained Framer Motion spring micro-interactions |
+| `oframe/ogl` | 4.8K+ | Minimal high-performance WebGL library |
+| `paper-design/shaders` | 4.1K+ | Zero-dependency Canvas/WebGL shaders (Image Dithering, Fluted Glass, Water, Liquid Metal) |
+| `adrianhajdin/award-winning-website` | 1.2K+ | Open-source Awwwards-style GSAP scroll choreography showcase |
